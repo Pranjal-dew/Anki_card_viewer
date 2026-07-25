@@ -1,44 +1,49 @@
 # 🃏 Anki Card Studio
 
 <p align="center">
-  <strong style="font-size: 1.3rem;">Modern Card Template Designer & Deck Viewer for Anki</strong><br>
-  <i>Design, edit, and preview Anki card templates live across multiple devices with real-time CSS/HTML syntax highlighting and instant <code>.apkg</code> importing.</i>
+  <strong style="font-size: 1.4rem;">The Professional Card Template Suite & Deck Workspace for Anki</strong><br>
+  <i>Design, build, and test responsive Anki card templates live across desktop and mobile viewports with real-time CSS/HTML syntax highlighting and in-browser <code>.apkg</code> parsing.</i>
 </p>
 
 <p align="center">
-  <a href="https://pranjal-dew.github.io/Anki_card_viewer/"><strong>🌐 Launch Live Web App</strong></a> •
-  <a href="#-key-features">Key Features</a> •
-  <a href="#-getting-started">Getting Started</a> •
-  <a href="#-anki-data-hierarchy">Anki Hierarchy</a>
+  <a href="https://pranjal-dew.github.io/Anki_card_viewer/"><strong>🌐 Launch Web Application</strong></a> •
+  <a href="#-product-overview">Product Overview</a> •
+  <a href="#-core-features">Core Features</a> •
+  <a href="#-getting-started">Getting Started</a>
 </p>
 
 ---
 
-## 🌟 Why Anki Card Studio?
-
-In standard Anki, customizing card templates or tweaking CSS themes can be clunky—requiring constant window toggling, modal popups, and manual testing on real devices to check responsive layouts.
-
-**Anki Card Studio** provides a dedicated, 3-panel web application built specifically for Anki creators and learners:
-1. **Live 3D Card Preview**: Test front/back card flips, side-by-side view, or scroll view instantly.
-2. **Device Viewport Tester**: Simulator for Mobile, Tablet, and Desktop with orientation flip (`🔄`) and canvas auto-scaling.
-3. **In-Browser `.apkg` Parser**: Drag-and-drop any `.apkg` Anki deck file to inspect note types, CSS rules, and field data without installing anything.
+<p align="center">
+  <img src="anki_studio_preview.jpg" alt="Anki Card Studio Interface Preview" width="100%" style="border-radius: 12px; box-shadow: 0 12px 36px rgba(0,0,0,0.4);" />
+</p>
 
 ---
 
-## ✨ Key Features
+## 🚀 Product Overview
 
-- 🧬 **True Anki 3-Tier Data Model**: Built matching Anki's native engine (`Note Types` ➔ `Notes Data` ➔ `Card Templates`).
-- 🎨 **5 Studio Color Themes**: Switch between **Dark Slate**, **Midnight OLED**, **Emerald Forest**, **Clean White**, and **Warm Paper**.
-- 📝 **100% In-App Dialog System**: Create Note Types, define custom schema fields (`+ Add Field`), edit card templates, and enter note data without browser popups.
-- 📱 **Responsive Viewport Simulator**: Preview cards on **Computer (100%)**, **Mobile (375×667)**, or **Tablet (768×1024)** with portrait/landscape toggling.
-- 💻 **CodeMirror 6 Editor**: HTML (Front & Back) and CSS editor with syntax highlighting and dynamic `+ {{FieldName}}` quick-insert chips.
-- 📦 **Native SQLite `.apkg` Parser**: Unzips `.apkg` archives and reads SQLite collections directly in the browser via WebAssembly (`sql.js`) & `JSZip`.
-- 💾 **JSON Export & Import**: Export custom card templates as JSON files to share with the Anki community.
-- 🔒 **Privacy-First & Offline**: Powered by IndexedDB. All data stays 100% local in your browser.
+**Anki Card Studio** is an all-in-one web-based IDE engineered for Anki template creators, deck publishers, language learning deck developers, and medical flashcard authors. 
+
+Instead of dealing with standard Anki's restrictive modal dialogs and manual device testing, **Anki Card Studio** delivers a high-productivity 3-panel workspace:
+- **Interactive 3D Stage**: Live front/back card flip, side-by-side comparative inspection, and continuous scroll views.
+- **DevTools Viewport Simulator**: Test card responsiveness across **Computer (100%)**, **Mobile (375×667)**, and **Tablet (768×1024)** viewports with orientation rotation (`🔄`) and smart canvas auto-scaling.
+- **In-Browser `.apkg` Engine**: Inspect SQLite databases (`collection.anki21` / `collection.anki2`) directly in the browser via WebAssembly without uploading files to any external server.
 
 ---
 
-## 🏗️ Studio Workspace Layout
+## ✨ Core Features
+
+- 🧬 **Native 3-Tier Anki Engine**: Architected around Anki's true structural hierarchy (`Note Types` ➔ `Notes Data` ➔ `Card Templates`).
+- 🎨 **5 Curated Studio Themes**: Instant switching between **Dark Slate**, **Midnight OLED**, **Emerald Forest**, **Clean White**, and **Warm Paper**.
+- 📝 **100% In-App Studio Dialogs**: Create Note Types, define dynamic field schemas (`+ Add Field`), add card templates, and edit note values inside a unified dialog system.
+- 💻 **CodeMirror 6 Editor**: HTML (Front & Back) and CSS editor with syntax highlighting, live debounced updates, and dynamic `+ {{FieldName}}` quick-insert chips.
+- 📦 **SQLite `.apkg` Deck Unzipper**: Powered by WebAssembly (`sql.js`) and `JSZip` to parse any `.apkg` archive client-side.
+- 💾 **Template JSON Export & Import**: Export custom card templates as JSON files for distribution and backup.
+- 🔒 **Local & Private**: All data is persisted in the browser via IndexedDB. Zero cloud uploads, zero telemetry.
+
+---
+
+## 🏗️ Workspace Architecture
 
 ```
  ┌──────────────────────┬────────────────────────────────┬──────────────────────┐
@@ -49,15 +54,13 @@ In standard Anki, customizing card templates or tweaking CSS themes can be clunk
    [ ◧ Collapse Left ]                                     [ Collapse Right ◨ ]
 ```
 
-- **Left Panel**: Collapsible 3-tiered list of Note Types, Notes Data, and Card Templates with active selection checkmarks (`✓`).
-- **Middle Panel**: Responsive canvas with layout controls, device preset matrix, and fullscreen mode (`⛶`).
-- **Right Panel**: CodeMirror 6 editor with live hot-reloading preview updates.
+- **Left Panel**: Collapsible 3-tier sidebar for Note Types, Notes Data, and Card Templates with active selection badges (`✓`).
+- **Middle Panel**: Device viewport switcher, zoom level indicator, layout modes, and fullscreen stage.
+- **Right Panel**: Dual HTML and CSS CodeMirror 6 editor with hot-reload rendering.
 
 ---
 
 ## ⚡ Getting Started (Local Setup)
-
-Clone the repository and launch the local Vite dev server:
 
 ```bash
 # Clone repository
@@ -67,7 +70,7 @@ cd Anki_card_viewer
 # Install dependencies
 npm install
 
-# Start Vite local development server
+# Start Vite dev server
 npm run dev
 ```
 
@@ -75,16 +78,16 @@ Open `http://localhost:3000/` in your browser.
 
 ---
 
-## 🛠️ Built With
+## 🛠️ Technology Stack
 
-- **Core**: Vanilla JavaScript (ES Modules), HTML5, CSS3
-- **Bundler**: Vite 6
+- **Core Engine**: Vanilla JavaScript (ES Modules), HTML5, CSS3
+- **Build System**: Vite 6
 - **Storage**: IndexedDB (`idb`)
 - **Code Editor**: CodeMirror 6 (`@codemirror/lang-html`, `@codemirror/lang-css`)
-- **Deck Parser**: WebAssembly (`sql.js`), `JSZip`
+- **Deck Engine**: WebAssembly (`sql.js`), `JSZip`
 
 ---
 
 ## 📄 License
 
-MIT License © 2026 [Pranjal](https://github.com/Pranjal-dew). Free and open-source for all Anki users!
+MIT License © 2026 [Pranjal](https://github.com/Pranjal-dew). Free and open-source for the global Anki community.
