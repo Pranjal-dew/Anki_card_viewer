@@ -25,18 +25,8 @@ No clunky modal loops, no guessing how your flashcards look on mobile, and no re
 
 ### 🌐 Try it out
 
-👉 **[Launch Web App](https://pranjal-dew.github.io/Anki_card_viewer/)** *(or host it yourself, code is open)*
+👉 **[Launch Web App](https://pranjal-dew.github.io/Anki_card_viewer/)**
 
----
-
-### 💻 Run it locally
-
-```bash
-git clone https://github.com/Pranjal-dew/Anki_card_viewer.git
-cd Anki_card_viewer
-npm install
-npm run dev
-```
 
 ---
 
