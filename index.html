@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark-ocean" data-layout="flashcard">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cambridge Card Studio</title>
+  <meta name="description" content="Preview and design Anki flashcard templates for Cambridge vocabulary notes.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    /* ═══════════════════════════════════════════════════
+       BASE TOKENS  — layout, font, CEFR
+    ═══════════════════════════════════════════════════ */
+    :root {
+      --sidebar-w:  268px;
+      --topbar-h:   60px;
+      --radius-sm:  8px;
+      --radius-md:  14px;
+      --radius-lg:  20px;
+      --shadow:     0 8px 40px rgba(0,0,0,.45);
+      --t:          .22s ease;
+      --font-sans:  'Inter', system-ui, sans-serif;
+      --font-serif: 'Lora', Georgia, serif;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       THEME: Dark Ocean  (default)
+    ═══════════════════════════════════════════════════ */
+    [data-theme="dark-ocean"] {
+      --bg-app:     #0d1117;
+      --bg-side:    #0f1923;
+      --bg-top:     #0d1117cc;
+      --bg-card:    #161b22;
+      --bg-raised:  #21262d;
+      --bdr:        rgba(255,255,255,.07);
+      --bdr-s:      rgba(255,255,255,.14);
+
+      --tx-1:  #e6edf3;
+      --tx-2:  #8b949e;
+      --tx-3:  #484f58;
+
+      --word-grad:  linear-gradient(135deg,#fff 30%,#a8c8f0 100%);
+
+      --pos-bg: #2d1b69; --pos-tx: #b392f0; --pos-bdr: #6e40c9;
+
+      --uk-bg:  #0d1f3c; --uk-bdr: #1d6fa4; --uk-ac:  #58b4e8; --uk-bdg: #1d4c72;
+      --us-bg:  #2a1520; --us-bdr: #9c2a4f; --us-ac:  #f0748a; --us-bdg: #6b1f37;
+
+      --def-bg:  #141f14; --def-bdr: #2d6a2d; --def-ac: #5dbf5d; --def-hbg: #1a2e1a;
+
+      --ac:       #58b4e8;
+      --ac-glow:  rgba(88,180,232,.18);
+
+      --ni-hov:   #161b22;
+      --ni-act:   #1c2a3a;
+      --ni-abdr:  #58b4e8;
+
+      --sb-th:    #30363d;
+      --cb-bg:    #21262d; --cb-hov: #30363d;
+      --cb-abg:   #1d4c72; --cb-atx: #58b4e8;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       THEME: Light Academia
+    ═══════════════════════════════════════════════════ */
+    [data-theme="light-academia"] {
+      --bg-app:    #f5f0e8;
+      --bg-side:   #ede5d8;
+      --bg-top:    #f5f0e8cc;
+      --bg-card:   #faf7f2;
+      --bg-raised: #ede5d8;
+      --bdr:       rgba(0,0,0,.07);
+      --bdr-s:     rgba(0,0,0,.14);
+
+      --tx-1: #2d2416; --tx-2: #6b5a3e; --tx-3: #a09070;
+
+      --word-grad: linear-gradient(135deg,#2d2416 30%,#7a5c2e 100%);
+
+      --pos-bg: #e8dff0; --pos-tx: #6b3fa0; --pos-bdr: #b794e0;
+
+      --uk-bg:  #dff0f8; --uk-bdr: #6baed6; --uk-ac: #2c6fa0; --uk-bdg: #b0d4eb;
+      --us-bg:  #fde8e8; --us-bdr: #e06060; --us-ac: #c0392b; --us-bdg: #f5baba;
+
+      --def-bg: #edf7ed; --def-bdr: #6abf6a; --def-ac: #2d7a2d; --def-hbg: #d8eed8;
+
+      --ac:      #2c6fa0;
+      --ac-glow: rgba(44,111,160,.14);
+
+      --ni-hov:  #ede5d8; --ni-act: #dfd5c5; --ni-abdr: #8b6914;
+
+      --sb-th:   #c8b89a;
+      --cb-bg:   #ede5d8; --cb-hov: #dfd5c5;
+      --cb-abg:  #b0d4eb; --cb-atx: #2c6fa0;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       THEME: Midnight
+    ═══════════════════════════════════════════════════ */
+    [data-theme="midnight"] {
+      --bg-app:    #0e0b1a;
+      --bg-side:   #110d20;
+      --bg-top:    #0e0b1acc;
+      --bg-card:   #18122e;
+      --bg-raised: #221840;
+      --bdr:       rgba(160,120,255,.11);
+      --bdr-s:     rgba(160,120,255,.24);
+
+      --tx-1: #e8e0ff; --tx-2: #9080c0; --tx-3: #504070;
+
+      --word-grad: linear-gradient(135deg,#fff 30%,#c4a8ff 100%);
+
+      --pos-bg: #2a1060; --pos-tx: #d0a8ff; --pos-bdr: #8040d0;
+
+      --uk-bg:  #0d1535; --uk-bdr: #3050b0; --uk-ac: #80a8f0; --uk-bdg: #1c2c70;
+      --us-bg:  #30101a; --us-bdr: #b04060; --us-ac: #f080a0; --us-bdg: #70203a;
+
+      --def-bg: #101a18; --def-bdr: #206050; --def-ac: #60c0a8; --def-hbg: #142020;
+
+      --ac:      #a080ff;
+      --ac-glow: rgba(160,128,255,.18);
+
+      --ni-hov:  #18122e; --ni-act: #22184a; --ni-abdr: #a080ff;
+
+      --sb-th:   #3a2860;
+      --cb-bg:   #221840; --cb-hov: #2e2055;
+      --cb-abg:  #3a2068; --cb-atx: #c0a0ff;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       THEME: Forest
+    ═══════════════════════════════════════════════════ */
+    [data-theme="forest"] {
+      --bg-app:    #0a1208;
+      --bg-side:   #0c1609;
+      --bg-top:    #0a1208cc;
+      --bg-card:   #111e0e;
+      --bg-raised: #182a14;
+      --bdr:       rgba(80,180,80,.11);
+      --bdr-s:     rgba(80,180,80,.24);
+
+      --tx-1: #d8f0d0; --tx-2: #80a870; --tx-3: #456038;
+
+      --word-grad: linear-gradient(135deg,#d8f0d0 30%,#a0d890 100%);
+
+      --pos-bg: #1a3018; --pos-tx: #90e080; --pos-bdr: #4a9040;
+
+      --uk-bg:  #0c1a28; --uk-bdr: #306080; --uk-ac: #60c0e8; --uk-bdg: #1a3850;
+      --us-bg:  #280d0d; --us-bdr: #803030; --us-ac: #e07878; --us-bdg: #501818;
+
+      --def-bg: #0d2010; --def-bdr: #307030; --def-ac: #70d060; --def-hbg: #142814;
+
+      --ac:      #70d060;
+      --ac-glow: rgba(112,208,96,.18);
+
+      --ni-hov:  #111e0e; --ni-act: #1a3018; --ni-abdr: #70d060;
+
+      --sb-th:   #2a4828;
+      --cb-bg:   #182a14; --cb-hov: #223d1c;
+      --cb-abg:  #1e4a18; --cb-atx: #80e070;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       THEME: Neon Cyber
+    ═══════════════════════════════════════════════════ */
+    [data-theme="neon-cyber"] {
+      --bg-app:    #050508;
+      --bg-side:   #070710;
+      --bg-top:    #050508cc;
+      --bg-card:   #0c0c18;
+      --bg-raised: #12121f;
+      --bdr:       rgba(0,255,200,.09);
+      --bdr-s:     rgba(0,255,200,.22);
+
+      --tx-1: #e0ffe8; --tx-2: #60c8a0; --tx-3: #306050;
+
+      --word-grad: linear-gradient(135deg,#00ffc8 30%,#00a8ff 100%);
+
+      --pos-bg: #0a2018; --pos-tx: #00ffc8; --pos-bdr: #00a880;
+
+      --uk-bg:  #050d20; --uk-bdr: #0050c0; --uk-ac: #00c8ff; --uk-bdg: #082060;
+      --us-bg:  #200510; --us-bdr: #c00060; --us-ac: #ff00a0; --us-bdg: #600028;
+
+      --def-bg: #060e08; --def-bdr: #00c060; --def-ac: #00ff80; --def-hbg: #091408;
+
+      --ac:      #00ffc8;
+      --ac-glow: rgba(0,255,200,.18);
+
+      --ni-hov:  #0c0c18; --ni-act: #101028; --ni-abdr: #00ffc8;
+
+      --sb-th:   #1a3028;
+      --cb-bg:   #12121f; --cb-hov: #1c1c2e;
+      --cb-abg:  #0a2018; --cb-atx: #00ffc8;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       GLOBAL RESET
+    ═══════════════════════════════════════════════════ */
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html, body { height:100%; overflow:hidden; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--tx-1);
+      transition: background var(--t), color var(--t);
+    }
+
+    ::-webkit-scrollbar { width:5px; }
+    ::-webkit-scrollbar-track { background:transparent; }
+    ::-webkit-scrollbar-thumb { background:var(--sb-th); border-radius:3px; }
+
+    /* ═══════════════════════════════════════════════════
+       APP GRID
+    ═══════════════════════════════════════════════════ */
+    #app {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) 1fr;
+      grid-template-rows: var(--topbar-h) 1fr;
+      grid-template-areas: "top top" "side main";
+      height: 100vh;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       TOP BAR
+    ═══════════════════════════════════════════════════ */
+    #topbar {
+      grid-area: top;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      background: var(--bg-top);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--bdr);
+      z-index: 20;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-logo { font-size: 1.4rem; line-height: 1; }
+
+    .brand-text { line-height: 1.2; }
+    .brand-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand-sub {
+      font-size: 0.62rem;
+      color: var(--tx-3);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .top-right::-webkit-scrollbar { display: none; }
+
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .ctrl-group-label {
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--tx-3);
+      margin-right: 3px;
+      white-space: nowrap;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--bdr);
+      background: var(--cb-bg);
+      color: var(--tx-2);
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 0.71rem;
+      font-weight: 500;
+      transition: all var(--t);
+      white-space: nowrap;
+    }
+    .pill-btn:hover { background: var(--cb-hov); color: var(--tx-1); border-color: var(--bdr-s); }
+    .pill-btn.active { background: var(--cb-abg); color: var(--cb-atx); border-color: var(--ac); }
+
+    .divider-v {
+      width: 1px;
+      height: 28px;
+      background: var(--bdr);
+      flex-shrink: 0;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       SIDEBAR
+    ═══════════════════════════════════════════════════ */
+    #sidebar {
+      grid-area: side;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-side);
+      border-right: 1px solid var(--bdr);
+      overflow: hidden;
+    }
+
+    .side-head {
+      padding: 14px 14px 10px;
+      border-bottom: 1px solid var(--bdr);
+      flex-shrink: 0;
+    }
+    .side-head-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .side-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--tx-2);
+    }
+    .side-count {
+      font-size: 0.62rem;
+      color: var(--tx-3);
+      background: var(--bg-raised);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--bdr);
+    }
+
+    #note-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .note-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all var(--t);
+    }
+    .note-item:hover { background: var(--ni-hov); }
+    .note-item.active {
+      background: var(--ni-act);
+      border-color: var(--ni-abdr);
+    }
+
+    .note-meta { flex: 1; min-width: 0; }
+    .note-word-txt {
+      font-size: 0.9rem;
+      font-weight: 500;
+      font-family: var(--font-serif);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .note-pos-txt {
+      font-size: 0.62rem;
+      color: var(--tx-3);
+      font-style: italic;
+      margin-top: 1px;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       MAIN + PREVIEW
+    ═══════════════════════════════════════════════════ */
+    #main {
+      grid-area: main;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    #preview {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 24px;
+      gap: 20px;
+      overflow-y: auto;
+    }
+
+    /* ── Side-by-side layout ── */
+    [data-layout="sidebyside"] #preview {
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    /* ── Scroll layout ── */
+    [data-layout="scroll"] #preview {
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       CEFR BADGE utility
+    ═══════════════════════════════════════════════════ */
+    .cefr-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+    .cefr-badge.sm { font-size: 0.58rem; padding: 2px 6px; }
+    .cefr-badge.lg { font-size: 0.72rem; padding: 4px 12px; border-radius: 6px; }
+
+    /* ═══════════════════════════════════════════════════
+       3-D FLIP CARD  (flashcard layout)
+    ═══════════════════════════════════════════════════ */
+    #card-scene {
+      perspective: 1100px;
+      width: min(480px, 100%);
+    }
+
+    [data-layout="sidebyside"] #card-scene,
+    [data-layout="scroll"] #card-scene { display: none; }
+
+    #card {
+      position: relative;
+      width: 100%;
+      transform-style: preserve-3d;
+      transition: transform .55s cubic-bezier(.4,0,.2,1);
+      cursor: pointer;
+    }
+    #card.flipped { transform: rotateY(180deg); }
+
+    .card-face {
+      border-radius: var(--radius-lg);
+      background: var(--bg-card);
+      border: 1px solid var(--bdr);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    #card-front-face { /* front is default position */ }
+
+    #card-back-face {
+      position: absolute;
+      inset: 0;
+      height: fit-content;
+      transform: rotateY(180deg);
+    }
+
+    /* ── Front face content ── */
+    .front-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 52px 40px;
+      min-height: 280px;
+      text-align: center;
+    }
+
+    .card-word {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 6vw, 3.4rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      background: var(--word-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.12;
+    }
+
+    .card-pos-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 16px;
+      border: 1px solid var(--pos-bdr);
+      background: var(--pos-bg);
+      color: var(--pos-tx);
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      font-style: italic;
+    }
+
+    .flip-cue {
+      font-size: 0.68rem;
+      color: var(--tx-3);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      animation: breathe 2.4s ease-in-out infinite;
+      margin-top: 10px;
+    }
+    @keyframes breathe {
+      0%,100% { opacity:.25; }
+      50%      { opacity:.9; }
+    }
+
+    /* ── Back face content ── */
+    .back-header {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 18px 22px 14px;
+      border-bottom: 1px solid var(--bdr);
+      background: var(--bg-raised);
+    }
+
+    .back-word {
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      font-weight: 600;
+      background: var(--word-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* section row */
+    .card-section { border-top: 1px solid var(--bdr); }
+    .card-section:first-child { border-top: none; }
+
+    .sec-header {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 18px;
+      background: var(--bg-raised);
+    }
+    .sec-icon  { font-size: 0.8rem; }
+    .sec-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--tx-2);
+    }
+
+    /* Pronunciation grid */
+    .pron-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--bdr);
+    }
+
+    .pron-block {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 13px 16px;
+    }
+
+    .uk-block { background: var(--uk-bg); border-left: 3px solid var(--uk-ac); }
+    .us-block { background: var(--us-bg); border-left: 3px solid var(--us-ac); }
+
+    .dialect-badge {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+    .uk-badge { background: var(--uk-bdg); color: var(--uk-ac); border: 1px solid var(--uk-bdr); }
+    .us-badge { background: var(--us-bdg); color: var(--us-ac); border: 1px solid var(--us-bdr); }
+
+    .ipa {
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      font-style: italic;
+      color: var(--tx-1);
+      letter-spacing: 0.04em;
+    }
+
+    /* Definition */
+    .def-sec .sec-header { background: var(--def-hbg); }
+    .def-sec .sec-label  { color: var(--def-ac); }
+
+    .def-body {
+      padding: 16px 20px;
+      background: var(--def-bg);
+      border-left: 3px solid var(--def-bdr);
+      font-size: 0.88rem;
+      line-height: 1.8;
+      color: var(--tx-1);
+    }
+
+    .def-body b, .def-body strong { color: #ffd87a; font-weight: 600; }
+    .def-body i, .def-body em     { color: var(--def-ac); font-style: italic; }
+
+    .def-body ol, .def-body ul {
+      padding-left: 1.4em;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .def-body ol li::marker { color: var(--def-ac); font-weight: 700; }
+    .def-body ul li::marker { color: var(--def-ac); }
+
+    .def-body hr {
+      border: none;
+      border-top: 1px dashed var(--def-bdr);
+      margin: 12px 0;
+    }
+
+    .def-body .usage {
+      font-size: 0.68em;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(255,200,50,.1);
+      color: #e0c070;
+      border: 1px solid rgba(255,200,50,.2);
+      font-style: normal;
+      vertical-align: middle;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       CONTROL BAR  (flashcard layout)
+    ═══════════════════════════════════════════════════ */
+    .card-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    [data-layout="sidebyside"] .card-controls,
+    [data-layout="scroll"] .card-controls { display: none; }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--bdr);
+      background: var(--cb-bg);
+      color: var(--tx-2);
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 500;
+      transition: all var(--t);
+    }
+    .ctrl-btn:hover { background: var(--cb-hov); color: var(--tx-1); border-color: var(--bdr-s); }
+    .ctrl-btn.active { background: var(--cb-abg); color: var(--cb-atx); border-color: var(--ac); }
+    .ctrl-btn.flip {
+      color: var(--ac);
+      border-color: var(--ac);
+      background: var(--ac-glow);
+    }
+    .ctrl-btn.flip:hover { background: var(--cb-abg); }
+
+    /* ═══════════════════════════════════════════════════
+       SIDE-BY-SIDE PANELS
+    ═══════════════════════════════════════════════════ */
+    .sbs-panels {
+      display: flex;
+      gap: 18px;
+      width: 100%;
+      max-width: 960px;
+      align-items: flex-start;
+    }
+
+    [data-layout="flashcard"] .sbs-panels,
+    [data-layout="scroll"]    .sbs-panels { display: none; }
+
+    .sbs-panel {
+      flex: 1;
+      border-radius: var(--radius-lg);
+      background: var(--bg-card);
+      border: 1px solid var(--bdr);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .sbs-panel-label {
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--tx-3);
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--bdr);
+      background: var(--bg-raised);
+    }
+
+    /* ═══════════════════════════════════════════════════
+       SCROLL VIEW
+    ═══════════════════════════════════════════════════ */
+    .scroll-card {
+      width: 100%;
+      max-width: 560px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-card);
+      border: 1px solid var(--bdr);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .scroll-front-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 36px 28px;
+      text-align: center;
+      background: var(--bg-raised);
+      border-bottom: 1px solid var(--bdr);
+    }
+
+    [data-layout="flashcard"] .scroll-card,
+    [data-layout="sidebyside"] .scroll-card { display: none; }
+
+    /* ═══════════════════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════════════════ */
+    @media (max-width: 680px) {
+      #app { grid-template-columns: 1fr; grid-template-areas: "top" "main"; }
+      #sidebar { display: none; }
+      .sbs-panels { flex-direction: column; }
+      .top-right { gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ════ TOPBAR ════ -->
+  <header id="topbar">
+    <div class="brand">
+      <span class="brand-logo">🎓</span>
+      <div class="brand-text">
+        <div class="brand-name">Cambridge Card Studio</div>
+        <div class="brand-sub">Preview · Theme · Export</div>
+      </div>
+    </div>
+
+    <div class="top-right">
+      <div class="ctrl-group">
+        <span class="ctrl-group-label">Theme</span>
+        <div id="theme-pills" class="ctrl-group"></div>
+      </div>
+
+      <div class="divider-v"></div>
+
+      <div class="ctrl-group">
+        <span class="ctrl-group-label">Layout</span>
+        <div id="layout-pills" class="ctrl-group"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ════ SIDEBAR ════ -->
+  <aside id="sidebar">
+    <div class="side-head">
+      <div class="side-head-top">
+        <span class="side-title">📚 Notes</span>
+        <span class="side-count" id="note-count"></span>
+      </div>
+    </div>
+    <div id="note-list"></div>
+  </aside>
+
+  <!-- ════ MAIN ════ -->
+  <main id="main">
+    <div id="preview">
+
+      <!-- Flashcard layout -->
+      <div id="card-scene">
+        <div id="card">
+          <div class="card-face" id="card-front-face"></div>
+          <div class="card-face" id="card-back-face"></div>
+        </div>
+      </div>
+      <div class="card-controls">
+        <button class="ctrl-btn active" id="btn-front">◀ Front</button>
+        <button class="ctrl-btn flip"   id="btn-flip">🔄 Flip</button>
+        <button class="ctrl-btn"        id="btn-back">Back ▶</button>
+      </div>
+
+      <!-- Side-by-side layout -->
+      <div class="sbs-panels" id="sbs-panels">
+        <div class="sbs-panel">
+          <div class="sbs-panel-label">◀ FRONT</div>
+          <div id="sbs-front"></div>
+        </div>
+        <div class="sbs-panel">
+          <div class="sbs-panel-label">BACK ▶</div>
+          <div id="sbs-back"></div>
+        </div>
+      </div>
+
+      <!-- Scroll layout -->
+      <div class="scroll-card" id="scroll-card"></div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════
+let NOTES = [];
+const STATIC_NOTES = [
+  {
+    id:1, word:"acquire", cefr:"B2",
+    transcriptionUK:"əˈkwaɪər", transcriptionUS:"əˈkwaɪr",
+    partOfSpeech:"verb",
+    definition:`<ol>
+      <li>To get something, especially knowledge, skills, or an object:<br><em>"She has acquired a good knowledge of English."</em></li>
+      <li>To obtain something by buying or being given it:<br><em>"The museum recently acquired three new paintings."</em></li>
+    </ol><hr>
+    <p><span class="usage">formal</span> Commonly used in academic and professional writing.</p>`
+  },
+  {
+    id:2, word:"ambiguous", cefr:"C1",
+    transcriptionUK:"æmˈbɪɡjuəs", transcriptionUS:"æmˈbɪɡjuəs",
+    partOfSpeech:"adjective",
+    definition:`<ol>
+      <li>Having or expressing more than one possible meaning, sometimes causing confusion:<br><em>"The instructions were ambiguous and caused a lot of confusion."</em></li>
+      <li>Unclear; seeming to have more than one interpretation:<br><em>"His ambiguous reply left us uncertain of his intentions."</em></li>
+    </ol><hr>
+    <p><b>Antonym:</b> <em>unambiguous, clear, explicit</em></p>`
+  },
+  {
+    id:3, word:"benevolent", cefr:"C1",
+    transcriptionUK:"bəˈnevələnt", transcriptionUS:"bəˈnevələnt",
+    partOfSpeech:"adjective",
+    definition:`<ol>
+      <li>Kind and helpful; showing goodwill toward others:<br><em>"She was a benevolent ruler who cared deeply about her people."</em></li>
+      <li>(of an organisation) Having the purpose of doing good rather than making profit:<br><em>"A benevolent society dedicated to helping the poor."</em></li>
+    </ol><hr>
+    <p><b>Noun:</b> <em>benevolence</em> &nbsp;·&nbsp; <b>Antonym:</b> <em>malevolent</em></p>`
+  },
+  {
+    id:4, word:"contemplate", cefr:"B2",
+    transcriptionUK:"ˈkɒntəmpleɪt", transcriptionUS:"ˈkɑːntəmpleɪt",
+    partOfSpeech:"verb",
+    definition:`<ol>
+      <li>To think carefully about something for a long time:<br><em>"She stood contemplating the landscape before her."</em></li>
+      <li>To consider doing something; have something in mind as a possibility:<br><em>"He was contemplating a career change."</em></li>
+      <li>To look at something thoughtfully for a long time:<br><em>"He sat quietly contemplating the stars."</em></li>
+    </ol>`
+  },
+  {
+    id:5, word:"diligent", cefr:"B2",
+    transcriptionUK:"ˈdɪlɪdʒənt", transcriptionUS:"ˈdɪlɪdʒənt",
+    partOfSpeech:"adjective",
+    definition:`<ol>
+      <li>Careful and using a lot of effort:<br><em>"She is a diligent student who always hands in her work on time."</em></li>
+    </ol><hr>
+    <p><b>Adverb:</b> <em>diligently</em> &nbsp;·&nbsp; <b>Noun:</b> <em>diligence</em></p>
+    <p><span class="usage">approving</span> Implies consistent, hardworking behaviour.</p>`
+  },
+  {
+    id:6, word:"eloquent", cefr:"C1",
+    transcriptionUK:"ˈeləkwənt", transcriptionUS:"ˈeləkwənt",
+    partOfSpeech:"adjective",
+    definition:`<ol>
+      <li>Giving a clear, strong, fluent message or expression:<br><em>"He gave an eloquent speech at the graduation ceremony."</em></li>
+      <li>Clearly expressing or indicating something:<br><em>"Her silence was an eloquent sign of disapproval."</em></li>
+    </ol><hr>
+    <p><b>Adverb:</b> <em>eloquently</em> &nbsp;·&nbsp; <b>Noun:</b> <em>eloquence</em></p>`
+  },
+  {
+    id:7, word:"fluctuate", cefr:"C1",
+    transcriptionUK:"ˈflʌktʃueɪt", transcriptionUS:"ˈflʌktʃueɪt",
+    partOfSpeech:"verb",
+    definition:`<ol>
+      <li>To change or vary frequently between one level or thing and another:<br><em>"Temperatures fluctuated between 10 and 20 degrees."</em></li>
+      <li>(of prices or rates) To change irregularly and often:<br><em>"Share prices fluctuated wildly throughout the day."</em></li>
+    </ol><hr>
+    <p><b>Noun:</b> <em>fluctuation</em></p>`
+  },
+  {
+    id:8, word:"hypothesis", cefr:"B2",
+    transcriptionUK:"haɪˈpɒθəsɪs", transcriptionUS:"haɪˈpɑːθəsɪs",
+    partOfSpeech:"noun",
+    definition:`<ol>
+      <li>An idea or explanation based on known facts but not yet proved:<br><em>"Several hypotheses have been put forward to explain the data."</em></li>
+      <li>A suggestion made as a starting point for reasoning or investigation:<br><em>"Let us proceed on the hypothesis that the data is reliable."</em></li>
+    </ol><hr>
+    <p><b>Plural:</b> <em>hypotheses</em> &nbsp;·&nbsp; <b>Verb:</b> <em>hypothesise / hypothesize</em></p>`
+  },
+  {
+    id:9, word:"inevitable", cefr:"B2",
+    transcriptionUK:"ɪˈnevɪtəbl", transcriptionUS:"ɪˈnevɪtəbl",
+    partOfSpeech:"adjective",
+    definition:`<ol>
+      <li>Certain to happen and unable to be avoided or prevented:<br><em>"A rise in prices seems inevitable given the current situation."</em></li>
+    </ol><hr>
+    <p><b>Adverb:</b> <em>inevitably</em> &nbsp;·&nbsp; <b>Noun:</b> <em>inevitability</em></p>
+    <p><span class="usage">formal</span> Often used when describing consequences of larger forces or trends.</p>`
+  },
+  {
+    id:10, word:"meticulous", cefr:"C1",
+    transcriptionUK:"məˈtɪkjələs", transcriptionUS:"məˈtɪkjuləs",
+    partOfSpeech:"adjective",
+    definition:`<ol>
+      <li>Very careful and precise, giving great attention to detail:<br><em>"She was meticulous in her preparation for the exam."</em></li>
+      <li>Done with extreme care and attention to detail:<br><em>"The report was a meticulous analysis of the data."</em></li>
+    </ol><hr>
+    <p><b>Adverb:</b> <em>meticulously</em> &nbsp;·&nbsp; <b>Noun:</b> <em>meticulousness</em></p>`
+  }
+];
+
+const THEMES = [
+  { id:"dark-ocean",     name:"Dark Ocean",     emoji:"🌊" },
+  { id:"light-academia", name:"Academia",        emoji:"📜" },
+  { id:"midnight",       name:"Midnight",        emoji:"🌙" },
+  { id:"forest",         name:"Forest",          emoji:"🌿" },
+  { id:"neon-cyber",     name:"Neon Cyber",      emoji:"⚡" },
+];
+
+const LAYOUTS = [
+  { id:"flashcard",   name:"Flashcard",    emoji:"🃏" },
+  { id:"sidebyside",  name:"Side by Side", emoji:"⬛" },
+  { id:"scroll",      name:"Scroll",       emoji:"📋" },
+];
+
+const CEFR = {
+  A1:{ bg:"#1a4a1f", tx:"#4caf50", bdr:"#2e7d32" },
+  A2:{ bg:"#2d4a10", tx:"#8bc34a", bdr:"#558b2f" },
+  B1:{ bg:"#0d2d52", tx:"#42a5f5", bdr:"#1565c0" },
+  B2:{ bg:"#1a1f5e", tx:"#7986cb", bdr:"#3949ab" },
+  C1:{ bg:"#380d52", tx:"#ce93d8", bdr:"#7b1fa2" },
+  C2:{ bg:"#52091f", tx:"#f48fb1", bdr:"#c2185b" },
+};
+
+// ═══════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════
+const S = { noteId:1, theme:"dark-ocean", layout:"flashcard", flipped:false };
+
+// ═══════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════
+const note = () => NOTES.find(n => n.id === S.noteId);
+
+function cefrBadge(cefr, size="sm") {
+  const c = CEFR[cefr] || { bg:"#333", tx:"#aaa", bdr:"#555" };
+  return `<span class="cefr-badge ${size}"
+    style="background:${c.bg};color:${c.tx};border:1px solid ${c.bdr};"
+    >${cefr}</span>`;
+}
+
+// ═══════════════════════════════════════════════
+//  CONTENT BUILDERS
+// ═══════════════════════════════════════════════
+function frontContent(n) {
+  return `<div class="front-inner">
+    ${cefrBadge(n.cefr,"lg")}
+    <h2 class="card-word">${n.word}</h2>
+    <span class="card-pos-tag">${n.partOfSpeech}</span>
+    <p class="flip-cue">click card to flip ↓</p>
+  </div>`;
+}
+
+function backContent(n) {
+  return `
+    <div class="back-header">
+      <span class="back-word">${n.word}</span>
+      <span class="card-pos-tag">${n.partOfSpeech}</span>
+      ${cefrBadge(n.cefr,"lg")}
+    </div>
+    <div class="card-section">
+      <div class="sec-header">
+        <span class="sec-icon">🔊</span>
+        <span class="sec-label">Pronunciation</span>
+      </div>
+      <div class="pron-grid">
+        <div class="pron-block uk-block">
+          <span class="dialect-badge uk-badge">🇬🇧 UK</span>
+          <span class="ipa">/ ${n.transcriptionUK} /</span>
+        </div>
+        <div class="pron-block us-block">
+          <span class="dialect-badge us-badge">🇺🇸 US</span>
+          <span class="ipa">/ ${n.transcriptionUS} /</span>
+        </div>
+      </div>
+    </div>
+    <div class="card-section def-sec">
+      <div class="sec-header">
+        <span class="sec-icon">📖</span>
+        <span class="sec-label">Definition</span>
+      </div>
+      <div class="def-body">${n.definition}</div>
+    </div>`;
+}
+
+function scrollContent(n) {
+  return `
+    <div class="scroll-front-block">
+      ${cefrBadge(n.cefr,"lg")}
+      <h2 class="card-word">${n.word}</h2>
+      <span class="card-pos-tag">${n.partOfSpeech}</span>
+    </div>
+    ${backContent(n)}`;
+}
+
+// ═══════════════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════════════
+function renderSidebar() {
+  document.getElementById("note-count").textContent = `${NOTES.length} words`;
+  document.getElementById("note-list").innerHTML = NOTES.map(n => `
+    <div class="note-item ${n.id===S.noteId?"active":""}" data-id="${n.id}">
+      ${cefrBadge(n.cefr)}
+      <div class="note-meta">
+        <div class="note-word-txt">${n.word}</div>
+        <div class="note-pos-txt">${n.partOfSpeech}</div>
+      </div>
+    </div>`).join('');
+
+  document.querySelectorAll(".note-item").forEach(el =>
+    el.addEventListener("click", () => {
+      S.noteId = +el.dataset.id;
+      S.flipped = false;
+      renderCard();
+      renderSidebar();
+    })
+  );
+}
+
+function renderPills() {
+  document.getElementById("theme-pills").innerHTML = THEMES.map(t =>
+    `<button class="pill-btn ${t.id===S.theme?"active":""}" data-theme="${t.id}">${t.emoji} ${t.name}</button>`
+  ).join('');
+  document.getElementById("layout-pills").innerHTML = LAYOUTS.map(l =>
+    `<button class="pill-btn ${l.id===S.layout?"active":""}" data-layout="${l.id}">${l.emoji} ${l.name}</button>`
+  ).join('');
+
+  document.querySelectorAll("[data-theme]").forEach(btn =>
+    btn.addEventListener("click", () => {
+      S.theme = btn.dataset.theme;
+      document.documentElement.setAttribute("data-theme", S.theme);
+      renderPills();
+    })
+  );
+  document.querySelectorAll("[data-layout]").forEach(btn =>
+    btn.addEventListener("click", () => {
+      S.layout = btn.dataset.layout;
+      S.flipped = false;
+      document.documentElement.setAttribute("data-layout", S.layout);
+      renderCard();
+      renderPills();
+    })
+  );
+}
+
+function renderCard() {
+  const n = note();
+
+  // Flashcard
+  document.getElementById("card-front-face").innerHTML = frontContent(n);
+  document.getElementById("card-back-face").innerHTML  = backContent(n);
+  document.getElementById("card").classList.toggle("flipped", S.flipped);
+
+  // Update control buttons
+  document.getElementById("btn-front").classList.toggle("active", !S.flipped);
+  document.getElementById("btn-back").classList.toggle("active",  S.flipped);
+
+  // Side-by-side
+  document.getElementById("sbs-front").innerHTML = frontContent(n);
+  document.getElementById("sbs-back").innerHTML  = backContent(n);
+
+  // Scroll
+  document.getElementById("scroll-card").innerHTML = scrollContent(n);
+}
+
+// ═══════════════════════════════════════════════
+//  EVENTS (static controls)
+// ═══════════════════════════════════════════════
+document.getElementById("card").addEventListener("click", () => {
+  S.flipped = !S.flipped;
+  renderCard();
+});
+document.getElementById("btn-front").addEventListener("click", e => {
+  e.stopPropagation(); S.flipped = false; renderCard();
+});
+document.getElementById("btn-back").addEventListener("click", e => {
+  e.stopPropagation(); S.flipped = true; renderCard();
+});
+document.getElementById("btn-flip").addEventListener("click", e => {
+  e.stopPropagation(); S.flipped = !S.flipped; renderCard();
+});
+
+// ═══════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════
+document.documentElement.setAttribute("data-theme",  S.theme);
+document.documentElement.setAttribute("data-layout", S.layout);
+renderSidebar();
+renderPills();
+renderCard();
+</script>
+</body>
+</html>
