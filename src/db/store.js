@@ -49,6 +49,16 @@ export async function initStorage() {
   }
 }
 
+export async function clearAllData() {
+  const db = await getDB();
+  const tx = db.transaction(['noteTypes', 'notes', 'settings'], 'readwrite');
+  await tx.objectStore('noteTypes').clear();
+  await tx.objectStore('notes').clear();
+  await tx.objectStore('settings').clear();
+  await tx.done;
+  await initStorage();
+}
+
 // NOTE TYPES API
 export async function getAllNoteTypes() {
   const db = await getDB();

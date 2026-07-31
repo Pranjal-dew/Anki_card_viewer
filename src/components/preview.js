@@ -58,9 +58,8 @@ export class CardPreview {
     this.template = options.template || null;
     this.css = options.css || '';
     this.note = options.note || null;
-    this.layout = options.layout || 'flashcard';
+    this.layout = 'focus';
 
-    this.onLayoutChange = options.onLayoutChange || (() => {});
     this.onAddNoteData = options.onAddNoteData || (() => {});
     this.onToggleLeftSidebar = options.onToggleLeftSidebar || (() => {});
     this.onToggleRightEditor = options.onToggleRightEditor || (() => {});
@@ -69,9 +68,9 @@ export class CardPreview {
     this.isFullscreen = false;
 
     this.presets = {
-      'computer': { name: '💻 Computer', w: null, h: null },
-      'mobile': { name: '📱 Mobile', w: 375, h: 667 },
-      'tablet': { name: '📱 Tablet', w: 768, h: 1024 }
+      'computer': { name: 'Computer', icon: icons.desktop,    w: null, h: null },
+      'mobile':   { name: 'Mobile',   icon: icons.phone,      w: 375,  h: 667  },
+      'tablet':   { name: 'Tablet',   icon: icons.tablet,     w: 768,  h: 1024 }
     };
 
     this.viewportMode = 'computer';
@@ -87,28 +86,19 @@ export class CardPreview {
 
   initDOM() {
     this.container.innerHTML = `
-      <!-- Middle Panel Controls Header (Sub-bar below topbar) -->
+      <!-- Sub-bar Header -->
       <div class="preview-toolbar">
         <div class="preview-tool-group left-controls">
-          <button id="btn-toggle-left-sidebar" class="tool-btn icon-only" title="Toggle Left Sidebar">
-            ◧ Left
+          <button id="btn-toggle-left-sidebar" class="tool-btn icon-only" title="Toggle Left Panel">
+            ${icons.sidebarLeft}
           </button>
-
-          <label for="layout-select" class="tool-label">Layout:</label>
-          <div class="select-wrapper">
-            <select id="layout-select" class="tool-select">
-              <option value="flashcard" ${this.layout === 'flashcard' ? 'selected' : ''}>🃏 Flashcard (3D Flip)</option>
-              <option value="sidebyside" ${this.layout === 'sidebyside' ? 'selected' : ''}>⬛ Side by Side</option>
-              <option value="scroll" ${this.layout === 'scroll' ? 'selected' : ''}>📋 Scroll View</option>
-            </select>
-            <span class="select-arrow">${icons.chevronDown}</span>
-          </div>
         </div>
 
+        <!-- CENTERED DEVICE SELECTOR -->
         <div class="preview-tool-group center-controls">
-          <label for="viewport-select" class="tool-label">Viewport:</label>
+          <label for="device-select" class="tool-label">Device:</label>
           <div class="select-wrapper">
-            <select id="viewport-select" class="tool-select">
+            <select id="device-select" class="tool-select">
               ${Object.entries(this.presets).map(([key, p]) => `
                 <option value="${key}">${p.name}</option>
               `).join('')}
@@ -116,20 +106,17 @@ export class CardPreview {
             <span class="select-arrow">${icons.chevronDown}</span>
           </div>
 
-          <button id="btn-rotate-viewport" class="tool-btn icon-only" title="Rotate Orientation (Portrait / Landscape)" style="display:none;">
-            🔄
+          <button id="btn-rotate-viewport" class="tool-btn icon-only" title="Rotate Orientation" style="display:none;">
+            ${icons.rotate}
           </button>
-
-          <span id="zoom-badge" class="zoom-badge">100%</span>
         </div>
 
         <div class="preview-tool-group right-controls">
-          <button id="btn-fullscreen" class="tool-btn icon-only" title="Toggle Fullscreen Preview">
+          <button id="btn-fullscreen" class="tool-btn icon-only" title="Toggle Fullscreen">
             <span id="fs-icon">${icons.fullscreen}</span>
           </button>
-
-          <button id="btn-toggle-right-editor" class="tool-btn icon-only" title="Toggle Right Editor Panel">
-            Right ◨
+          <button id="btn-toggle-right-editor" class="tool-btn icon-only" title="Toggle Right Panel">
+            ${icons.sidebarRight}
           </button>
         </div>
       </div>
@@ -138,9 +125,9 @@ export class CardPreview {
       <div id="preview-stage" class="preview-stage">
         <div id="viewport-frame-wrapper" class="viewport-frame-wrapper">
           <div id="viewport-frame" class="viewport-frame" data-viewport="desktop">
-            <div id="preview-wrapper" class="preview-wrapper" data-layout="${this.layout}">
-              
-              <!-- Flashcard View -->
+            <div id="preview-wrapper" class="preview-wrapper" data-layout="focus">
+
+              <!-- Card Display Stage -->
               <div id="card-scene" class="card-scene">
                 <div id="card-inner" class="card-inner">
                   <div class="card-face front-face">
@@ -151,33 +138,12 @@ export class CardPreview {
                   </div>
                 </div>
               </div>
+
+              <!-- Card Controls at Bottom -->
               <div id="card-controls" class="card-controls">
                 <button class="ctrl-btn" id="btn-show-front">◀ Front</button>
                 <button class="ctrl-btn flip-btn" id="btn-flip-card">🔄 Flip Card</button>
                 <button class="ctrl-btn" id="btn-show-back">Back ▶</button>
-              </div>
-
-              <!-- Side by Side View -->
-              <div id="sbs-scene" class="sbs-scene">
-                <div class="sbs-column">
-                  <div class="sbs-header">◀ FRONT</div>
-                  <div class="sbs-card-wrap">
-                    <iframe id="iframe-sbs-front" title="SBS Front"></iframe>
-                  </div>
-                </div>
-                <div class="sbs-column">
-                  <div class="sbs-header">BACK ▶</div>
-                  <div class="sbs-card-wrap">
-                    <iframe id="iframe-sbs-back" title="SBS Back"></iframe>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Scroll View -->
-              <div id="scroll-scene" class="scroll-scene">
-                <div class="scroll-card-wrap">
-                  <iframe id="iframe-scroll" title="Scroll View"></iframe>
-                </div>
               </div>
 
             </div>
@@ -200,14 +166,8 @@ export class CardPreview {
       this.onToggleRightEditor();
     });
 
-    const layoutSelect = this.container.querySelector('#layout-select');
-    layoutSelect.addEventListener('change', (e) => {
-      this.setLayout(e.target.value);
-      this.onLayoutChange(e.target.value);
-    });
-
-    const viewportSelect = this.container.querySelector('#viewport-select');
-    viewportSelect.addEventListener('change', (e) => {
+    const deviceSelect = this.container.querySelector('#device-select');
+    deviceSelect.addEventListener('change', (e) => {
       this.setViewportPreset(e.target.value);
     });
 
@@ -245,19 +205,6 @@ export class CardPreview {
     }
   }
 
-  setLayout(layout) {
-    this.layout = layout;
-    this.setFlipped(false);
-
-    const layoutSelect = this.container.querySelector('#layout-select');
-    if (layoutSelect) layoutSelect.value = layout;
-
-    const wrapper = this.container.querySelector('#preview-wrapper');
-    if (wrapper) wrapper.setAttribute('data-layout', layout);
-
-    this.render();
-  }
-
   setViewportPreset(key) {
     this.viewportMode = key;
     const preset = this.presets[key] || this.presets['computer'];
@@ -280,7 +227,7 @@ export class CardPreview {
   toggleOrientation() {
     if (this.viewportMode === 'computer') return;
     this.isLandscape = !this.isLandscape;
-    
+
     const temp = this.viewportWidth;
     this.viewportWidth = this.viewportHeight;
     this.viewportHeight = temp;
@@ -297,67 +244,50 @@ export class CardPreview {
       frame.setAttribute('data-viewport', 'desktop');
       frame.style.width = '100%';
       frame.style.height = '100%';
+      frame.style.transform = 'none';
       frameWrap.style.width = '100%';
       frameWrap.style.height = '100%';
     } else {
       frame.setAttribute('data-viewport', 'constrained');
-      const targetW = this.viewportWidth;
-      const targetH = this.viewportHeight;
-
-      frame.style.width = `${targetW}px`;
-      frame.style.height = `${targetH}px`;
-      frameWrap.style.width = `${targetW}px`;
-      frameWrap.style.height = `${targetH}px`;
+      frame.style.width = `${this.viewportWidth}px`;
+      frame.style.height = `${this.viewportHeight}px`;
+      this.recalculateScale();
     }
-
-    this.recalculateScale();
   }
 
   recalculateScale() {
     const stage = this.container.querySelector('#preview-stage');
     const frame = this.container.querySelector('#viewport-frame');
     const frameWrap = this.container.querySelector('#viewport-frame-wrapper');
-    const zoomBadge = this.container.querySelector('#zoom-badge');
 
     if (!stage || !frame || !frameWrap) return;
 
     if (this.viewportMode === 'computer' || !this.viewportWidth || !this.viewportHeight) {
       frame.style.transform = 'none';
-      if (zoomBadge) zoomBadge.textContent = '100%';
+      frameWrap.style.width = '100%';
+      frameWrap.style.height = '100%';
       return;
     }
 
     const stageRect = stage.getBoundingClientRect();
-    const maxW = stageRect.width - 40;
-    const maxH = stageRect.height - 40;
+    const padding = 40;
+    const maxW = stageRect.width - padding;
+    const maxH = stageRect.height - padding;
 
     const targetW = this.viewportWidth;
     const targetH = this.viewportHeight;
 
-    let scale = 1;
-    if (targetW > maxW || targetH > maxH) {
-      const scaleX = maxW / targetW;
-      const scaleY = maxH / targetH;
-      scale = Math.min(scaleX, scaleY);
-    }
+    const scaleX = maxW / targetW;
+    const scaleY = maxH / targetH;
+    const scale = Math.min(scaleX, scaleY, 1);
+    this.scaleFactor = Math.max(scale, 0.2);
 
-    this.scaleFactor = Math.max(scale, 0.25);
-    const zoomPercent = Math.round(this.scaleFactor * 100);
-
-    if (zoomBadge) {
-      zoomBadge.textContent = `${zoomPercent}%`;
-    }
-
-    if (this.scaleFactor < 1) {
-      frame.style.transform = `scale(${this.scaleFactor})`;
-      frame.style.transformOrigin = 'center center';
-      frameWrap.style.width = `${targetW * this.scaleFactor}px`;
-      frameWrap.style.height = `${targetH * this.scaleFactor}px`;
-    } else {
-      frame.style.transform = 'none';
-      frameWrap.style.width = `${targetW}px`;
-      frameWrap.style.height = `${targetH}px`;
-    }
+    frame.style.transform = `scale(${this.scaleFactor})`;
+    frame.style.transformOrigin = 'top center';
+    frame.style.width = `${targetW}px`;
+    frame.style.height = `${targetH}px`;
+    frameWrap.style.width = `${targetW * this.scaleFactor}px`;
+    frameWrap.style.height = `${targetH * this.scaleFactor}px`;
   }
 
   toggleFullscreen() {
@@ -372,7 +302,7 @@ export class CardPreview {
       mainEl.classList.remove('fullscreen-mode');
       if (fsIcon) fsIcon.innerHTML = icons.fullscreen;
     }
-    
+
     setTimeout(() => this.recalculateScale(), 100);
   }
 
@@ -413,22 +343,13 @@ export class CardPreview {
 
       this.writeIframeDoc('#iframe-front', emptyDoc);
       this.writeIframeDoc('#iframe-back', emptyDoc);
-      this.writeIframeDoc('#iframe-sbs-front', emptyDoc);
-      this.writeIframeDoc('#iframe-sbs-back', emptyDoc);
-      this.writeIframeDoc('#iframe-scroll', emptyDoc);
 
       setTimeout(() => {
-        ['#iframe-front', '#iframe-sbs-front', '#iframe-scroll'].forEach(selector => {
-          const iframe = this.container.querySelector(selector);
-          if (iframe && iframe.contentDocument) {
-            const btn = iframe.contentDocument.querySelector('#iframe-add-note-btn');
-            if (btn) {
-              btn.addEventListener('click', () => {
-                this.onAddNoteData();
-              });
-            }
-          }
-        });
+        const iframe = this.container.querySelector('#iframe-front');
+        if (iframe && iframe.contentDocument) {
+          const btn = iframe.contentDocument.querySelector('#iframe-add-note-btn');
+          if (btn) btn.addEventListener('click', () => this.onAddNoteData());
+        }
       }, 100);
 
       return;
@@ -440,17 +361,9 @@ export class CardPreview {
 
     const frontDoc = generateCardDocument(frontBody, this.css);
     const backDoc = generateCardDocument(backBody, this.css);
-    const scrollDoc = generateCardDocument(`
-      <div class="scroll-front">${frontBody}</div>
-      <hr style="border:none; border-top: 1px dashed rgba(255,255,255,0.2); margin: 20px 0;">
-      <div class="scroll-back">${backBody}</div>
-    `, this.css);
 
     this.writeIframeDoc('#iframe-front', frontDoc);
     this.writeIframeDoc('#iframe-back', backDoc);
-    this.writeIframeDoc('#iframe-sbs-front', frontDoc);
-    this.writeIframeDoc('#iframe-sbs-back', backDoc);
-    this.writeIframeDoc('#iframe-scroll', scrollDoc);
 
     this.recalculateScale();
   }

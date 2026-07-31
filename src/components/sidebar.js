@@ -15,12 +15,14 @@ export class Sidebar {
     this.onSelectNote = options.onSelectNote || (() => {});
 
     this.onAddNoteType = options.onAddNoteType || (() => {});
+    this.onEditNoteType = options.onEditNoteType || (() => {});
     this.onDeleteNoteType = options.onDeleteNoteType || (() => {});
 
     this.onAddCardTemplate = options.onAddCardTemplate || (() => {});
     this.onDeleteCardTemplate = options.onDeleteCardTemplate || (() => {});
 
     this.onAddNote = options.onAddNote || (() => {});
+    this.onEditNote = options.onEditNote || (() => {});
     this.onDeleteNote = options.onDeleteNote || (() => {});
 
     this.initDOM();
@@ -30,7 +32,7 @@ export class Sidebar {
     this.container.innerHTML = `
       <div class="sidebar-wrapper">
         
-        <!-- 1. NOTE TYPES (The Blueprint) -->
+        <!-- 1. NOTE TYPES -->
         <div class="side-section note-types-section">
           <div class="side-head">
             <div class="side-head-left">
@@ -43,7 +45,7 @@ export class Sidebar {
           <div id="note-types-list" class="side-list"></div>
         </div>
 
-        <!-- 2. NOTES DATA (Filtered by Selected Note Type) -->
+        <!-- 2. NOTES DATA -->
         <div class="side-section notes-section">
           <div class="side-head">
             <div class="side-head-left">
@@ -56,7 +58,7 @@ export class Sidebar {
           <div id="notes-list" class="side-list"></div>
         </div>
 
-        <!-- 3. CARD TEMPLATES (For Selected Note Type) -->
+        <!-- 3. CARD TEMPLATES -->
         <div class="side-section card-templates-section">
           <div class="side-head">
             <div class="side-head-left">
@@ -121,7 +123,10 @@ export class Sidebar {
             <div class="item-title">${nt.name}</div>
             <div class="item-sub">${nt.fields ? nt.fields.length : 0} fields · ${nt.cardTemplates ? nt.cardTemplates.length : 0} cards</div>
           </div>
-          ${!nt.isBuiltin ? `<button class="del-item-btn del-nt-btn" data-id="${nt.id}" title="Delete Note Type">${icons.trash}</button>` : ''}
+          <div class="item-actions">
+            <button class="del-item-btn edit-nt-btn" data-id="${nt.id}" title="Edit Note Type Schema">${icons.edit}</button>
+            <button class="del-item-btn del-nt-btn" data-id="${nt.id}" title="Delete Note Type">${icons.trash}</button>
+          </div>
           ${isActive ? '<span class="active-dot">✓</span>' : ''}
         </div>
       `;
@@ -129,9 +134,17 @@ export class Sidebar {
 
     listEl.querySelectorAll('.nt-item').forEach(el => {
       el.addEventListener('click', (e) => {
-        if (e.target.closest('.del-nt-btn')) return;
+        if (e.target.closest('.edit-nt-btn') || e.target.closest('.del-nt-btn')) return;
         const id = el.dataset.id;
         this.onSelectNoteType(id);
+      });
+    });
+
+    listEl.querySelectorAll('.edit-nt-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = btn.dataset.id;
+        this.onEditNoteType(id);
       });
     });
 
@@ -205,19 +218,20 @@ export class Sidebar {
 
     listEl.innerHTML = filteredNotes.map(n => {
       const fields = n.fields || {};
-      const primaryTitle = fields.Word || fields.Front || fields[Object.keys(fields)[0]] || 'Untitled Note';
-      const pos = fields.PartOfSpeech || fields.POS || '';
-      const cefr = fields.CEFR || '';
+      const primaryTitle = fields.Title || fields.Word || fields.Front || fields[Object.keys(fields)[0]] || 'Untitled Note';
+      const subTitle = fields.Subtitle || fields.PartOfSpeech || fields.POS || '';
       const isActive = n.id === this.activeNoteId;
 
       return `
         <div class="side-item note-item ${isActive ? 'active' : ''}" data-id="${n.id}">
-          ${cefr ? `<span class="cefr-badge-sm">${cefr}</span>` : ''}
           <div class="item-meta">
             <div class="item-title">${primaryTitle}</div>
-            ${pos ? `<div class="item-sub">${pos}</div>` : ''}
+            ${subTitle ? `<div class="item-sub">${subTitle}</div>` : ''}
           </div>
-          <button class="del-item-btn del-note-btn" data-id="${n.id}" title="Delete Note">${icons.trash}</button>
+          <div class="item-actions">
+            <button class="del-item-btn edit-note-btn" data-id="${n.id}" title="Edit Note Fields">${icons.edit}</button>
+            <button class="del-item-btn del-note-btn" data-id="${n.id}" title="Delete Note">${icons.trash}</button>
+          </div>
           ${isActive ? '<span class="active-dot">✓</span>' : ''}
         </div>
       `;
@@ -225,9 +239,17 @@ export class Sidebar {
 
     listEl.querySelectorAll('.note-item').forEach(el => {
       el.addEventListener('click', (e) => {
-        if (e.target.closest('.del-note-btn')) return;
+        if (e.target.closest('.edit-note-btn') || e.target.closest('.del-note-btn')) return;
         const id = el.dataset.id;
         this.onSelectNote(id);
+      });
+    });
+
+    listEl.querySelectorAll('.edit-note-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = btn.dataset.id;
+        this.onEditNote(id);
       });
     });
 

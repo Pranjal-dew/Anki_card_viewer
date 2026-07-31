@@ -4,15 +4,75 @@ import { css } from '@codemirror/lang-css';
 import { oneDark } from '@codemirror/theme-one-dark';
 import { icons } from '../utils/icons.js';
 
+// Custom dark theme matching the pure neutral grey palette
+const darkCodeMirrorTheme = EditorView.theme({
+  "&": {
+    backgroundColor: "#181818 !important",
+    color: "#f0f0f0 !important",
+    height: "100%"
+  },
+  ".cm-content": {
+    caretColor: "#ffffff !important"
+  },
+  ".cm-cursor, .cm-dropCursor": {
+    borderLeftColor: "#ffffff !important"
+  },
+  "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection": {
+    backgroundColor: "rgba(255, 255, 255, 0.15) !important"
+  },
+  ".cm-gutters": {
+    backgroundColor: "#141414 !important",
+    color: "#666666 !important",
+    borderRight: "1px solid rgba(255, 255, 255, 0.08) !important"
+  },
+  ".cm-activeLine": {
+    backgroundColor: "rgba(255, 255, 255, 0.04) !important"
+  },
+  ".cm-activeLineGutter": {
+    backgroundColor: "rgba(255, 255, 255, 0.08) !important",
+    color: "#ffffff !important"
+  }
+}, { dark: true });
+
+// Custom light theme matching the soft neutral grey palette
+const lightCodeMirrorTheme = EditorView.theme({
+  "&": {
+    backgroundColor: "#ffffff !important",
+    color: "#18181b !important",
+    height: "100%"
+  },
+  ".cm-content": {
+    caretColor: "#18181b !important"
+  },
+  ".cm-cursor, .cm-dropCursor": {
+    borderLeftColor: "#18181b !important"
+  },
+  "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection": {
+    backgroundColor: "rgba(0, 0, 0, 0.1) !important"
+  },
+  ".cm-gutters": {
+    backgroundColor: "#f4f4f5 !important",
+    color: "#a1a1aa !important",
+    borderRight: "1px solid rgba(0, 0, 0, 0.08) !important"
+  },
+  ".cm-activeLine": {
+    backgroundColor: "rgba(0, 0, 0, 0.03) !important"
+  },
+  ".cm-activeLineGutter": {
+    backgroundColor: "rgba(0, 0, 0, 0.06) !important",
+    color: "#18181b !important"
+  }
+}, { dark: false });
+
 export class TemplateEditor {
   constructor(containerEl, options = {}) {
     this.container = containerEl;
     this.noteType = options.noteType || null;
     this.cardTemplate = options.cardTemplate || null;
+    this.editorTheme = options.editorTheme || 'dark';
 
     this.onSave = options.onSave || (() => {});
     this.onChange = options.onChange || (() => {});
-    this.onAddField = options.onAddField || (() => {});
 
     this.activeTab = 'front'; // 'front', 'back', 'css'
     this.editorView = null;
@@ -39,11 +99,6 @@ export class TemplateEditor {
             <button class="ed-tab active" data-tab="front">Front Template</button>
             <button class="ed-tab" data-tab="back">Back Template</button>
             <button class="ed-tab" data-tab="css">Styling (CSS)</button>
-          </div>
-
-          <div class="field-chips-row">
-            <div id="field-chips" class="field-chips-bar"></div>
-            <button id="btn-add-field-schema" class="chip-add-btn" title="Add New Field to Note Type">${icons.plus} Field</button>
           </div>
         </div>
 
@@ -74,13 +129,11 @@ export class TemplateEditor {
     this.container.querySelector('#btn-save-tmpl').addEventListener('click', () => {
       this.save();
     });
+  }
 
-    this.container.querySelector('#btn-add-field-schema').addEventListener('click', () => {
-      const newField = prompt('Enter new field name (e.g. "Audio", "Example", "Notes"):');
-      if (newField && newField.trim()) {
-        this.onAddField(newField.trim());
-      }
-    });
+  setEditorTheme(theme) {
+    this.editorTheme = theme;
+    this.mountCodeMirror();
   }
 
   setData(noteType, cardTemplate) {
@@ -100,27 +153,7 @@ export class TemplateEditor {
       nameInput.value = this.cardTemplate.name || '';
     }
 
-    this.renderFieldChips(this.noteType.fields || []);
     this.switchTab(this.activeTab, true);
-  }
-
-  renderFieldChips(fields) {
-    const chipsBar = this.container.querySelector('#field-chips');
-    if (!chipsBar) return;
-
-    if (!fields || fields.length === 0) {
-      chipsBar.innerHTML = `<span class="chips-label">Insert:</span> <span class="no-fields">No fields in Note Type</span>`;
-      return;
-    }
-
-    chipsBar.innerHTML = `<span class="chips-label">Insert:</span> ` +
-      fields.map(f => `<button class="chip-btn" data-field="${f}">+ {{${f}}}</button>`).join('');
-
-    chipsBar.querySelectorAll('.chip-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        this.insertTextAtCursor(`{{${btn.dataset.field}}}`);
-      });
-    });
   }
 
   switchTab(tabKey, force = false) {
@@ -153,6 +186,7 @@ export class TemplateEditor {
     mountNode.innerHTML = '';
     if (this.editorView) {
       this.editorView.destroy();
+      this.editorView = null;
     }
 
     let initialDoc = '';
@@ -176,28 +210,19 @@ export class TemplateEditor {
       }
     });
 
+    const activeThemeExtension = this.editorTheme === 'light' ? lightCodeMirrorTheme : [oneDark, darkCodeMirrorTheme];
+
     this.editorView = new EditorView({
       doc: initialDoc,
       extensions: [
         basicSetup,
         languageExtension,
-        oneDark,
+        activeThemeExtension,
         updateListener,
         EditorView.lineWrapping
       ],
       parent: mountNode
     });
-  }
-
-  insertTextAtCursor(text) {
-    if (!this.editorView) return;
-    const selection = this.editorView.state.selection.main;
-    this.editorView.dispatch({
-      changes: { from: selection.from, to: selection.to, insert: text },
-      selection: { anchor: selection.from + text.length }
-    });
-    this.saveCurrentTabDraft();
-    this.notifyChange();
   }
 
   notifyChangeDebounced() {

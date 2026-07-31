@@ -9,7 +9,8 @@ import {
   saveNotesBatch,
   deleteNote,
   getSetting,
-  setSetting
+  setSetting,
+  clearAllData
 } from './db/store.js';
 import { Topbar } from './components/topbar.js';
 import { Sidebar } from './components/sidebar.js';
@@ -26,8 +27,8 @@ class App {
     this.activeNoteTypeId = null;
     this.activeCardTemplateId = null;
     this.activeNoteId = null;
-    this.layout = 'flashcard';
-    this.theme = 'dark-slate';
+    this.theme = 'dark';
+    this.editorTheme = 'dark';
 
     this.topbar = null;
     this.sidebar = null;
@@ -45,8 +46,11 @@ class App {
     const savedNTId = await getSetting('activeNoteTypeId', this.noteTypes[0]?.id);
     const savedCardId = await getSetting('activeCardTemplateId', null);
     const savedNoteId = await getSetting('activeNoteId', null);
-    const savedLayout = await getSetting('layout', 'flashcard');
-    this.theme = await getSetting('appTheme', 'dark-slate');
+    this.theme = await getSetting('appTheme', 'dark');
+    this.editorTheme = await getSetting('editorTheme', 'dark');
+
+    if (!['dark', 'light'].includes(this.theme)) this.theme = 'dark';
+    if (!['dark', 'light'].includes(this.editorTheme)) this.editorTheme = 'dark';
 
     this.applyTheme(this.theme);
 
@@ -59,8 +63,6 @@ class App {
     const filteredNotes = this.notes.filter(n => n.noteTypeId === this.activeNoteTypeId);
     this.activeNoteId = filteredNotes.find(n => n.id === savedNoteId) ? savedNoteId : (filteredNotes[0]?.id || null);
 
-    this.layout = savedLayout;
-
     this.initComponents();
     this.updateAll();
   }
@@ -69,6 +71,14 @@ class App {
     this.theme = themeName;
     document.documentElement.setAttribute('data-theme', themeName);
     setSetting('appTheme', themeName);
+  }
+
+  applyEditorTheme(themeName) {
+    this.editorTheme = themeName;
+    setSetting('editorTheme', themeName);
+    if (this.editor) {
+      this.editor.setEditorTheme(themeName);
+    }
   }
 
   getActiveNoteType() {
@@ -94,19 +104,72 @@ class App {
     const modalContainer = document.querySelector('#modal-mount');
     const appEl = document.querySelector('#app');
 
-    // 1. MODAL (AppModal)
+    // Create hidden file input elements for imports
+    let apkgInput = document.querySelector('#file-apkg-input');
+    if (!apkgInput) {
+      apkgInput = document.createElement('input');
+      apkgInput.type = 'file';
+      apkgInput.id = 'file-apkg-input';
+      apkgInput.accept = '.apkg';
+      apkgInput.style.display = 'none';
+      document.body.appendChild(apkgInput);
+    }
+
+    let jsonInput = document.querySelector('#file-json-input');
+    if (!jsonInput) {
+      jsonInput = document.createElement('input');
+      jsonInput.type = 'file';
+      jsonInput.id = 'file-json-input';
+      jsonInput.accept = '.json';
+      jsonInput.style.display = 'none';
+      document.body.appendChild(jsonInput);
+    }
+
+    apkgInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        this.handleImportApkg(file);
+        apkgInput.value = '';
+      }
+    });
+
+    jsonInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        this.handleImportTemplate(file);
+        jsonInput.value = '';
+      }
+    });
+
+    // 1. MODAL
     this.modal = new AppModal(modalContainer);
 
     // 2. TOPBAR
     this.topbar = new Topbar(topbarContainer, {
       activeTheme: this.theme,
+      editorTheme: this.editorTheme,
       onThemeChange: (newTheme) => this.applyTheme(newTheme),
+      onEditorThemeChange: (newTheme) => this.applyEditorTheme(newTheme),
+      onImport: () => {
+        this.modal.openImportModal(
+          () => apkgInput.click(),
+          () => jsonInput.click()
+        );
+      },
       onExportTemplate: () => this.handleExportActiveTemplate(),
-      onImportApkg: (file) => this.handleImportApkg(file),
-      onImportTemplate: (file) => this.handleImportTemplate(file)
+      onResetDatabase: () => {
+        this.modal.openConfirm(
+          'Reset All Data',
+          'Are you sure you want to delete all note types, card templates, and notes, and restore the initial tutorial data? This action cannot be undone.',
+          async () => {
+            await clearAllData();
+            window.location.reload();
+          }
+        );
+      }
     });
 
-    // 3. SIDEBAR (Order: 1. Note Types, 2. Notes Data, 3. Card Templates)
+    // 3. SIDEBAR
     this.sidebar = new Sidebar(sidebarContainer, {
       noteTypes: this.noteTypes,
       notes: this.notes,
@@ -119,12 +182,14 @@ class App {
       onSelectNote: (id) => this.selectNote(id),
 
       onAddNoteType: () => this.handleOpenAddNoteTypeModal(),
+      onEditNoteType: (id) => this.handleOpenEditNoteTypeModal(id),
       onDeleteNoteType: (id) => this.handleDeleteNoteType(id),
 
       onAddCardTemplate: () => this.handleOpenAddCardTemplateModal(),
       onDeleteCardTemplate: (id) => this.handleDeleteCardTemplate(id),
 
       onAddNote: () => this.handleOpenAddNoteModal(),
+      onEditNote: (id) => this.handleOpenEditNoteModal(id),
       onDeleteNote: (id) => this.handleDeleteNote(id)
     });
 
@@ -133,11 +198,6 @@ class App {
       template: this.getActiveCardTemplate(),
       css: this.getActiveNoteType()?.css || '',
       note: this.getActiveNote(),
-      layout: this.layout,
-      onLayoutChange: (newLayout) => {
-        this.layout = newLayout;
-        setSetting('layout', newLayout);
-      },
       onAddNoteData: () => this.handleOpenAddNoteModal(),
       onToggleLeftSidebar: () => {
         appEl.classList.toggle('hide-sidebar');
@@ -153,10 +213,10 @@ class App {
     this.editor = new TemplateEditor(editorContainer, {
       noteType: this.getActiveNoteType(),
       cardTemplate: this.getActiveCardTemplate(),
+      editorTheme: this.editorTheme,
 
       onSave: (updatedNT, updatedCard) => this.handleSaveEditorChanges(updatedNT, updatedCard),
-      onChange: (liveNT, liveCard) => this.handleLiveEditorChanges(liveNT, liveCard),
-      onAddField: () => this.handleOpenAddFieldModal()
+      onChange: (liveNT, liveCard) => this.handleLiveEditorChanges(liveNT, liveCard)
     });
   }
 
@@ -221,6 +281,7 @@ class App {
     if (cardIdx !== -1) {
       nt.cardTemplates[cardIdx] = updatedCard;
     }
+    nt.name = updatedNT.name || nt.name;
     nt.css = updatedNT.css;
 
     await saveNoteType(nt);
@@ -238,9 +299,21 @@ class App {
     });
   }
 
+  handleOpenEditNoteTypeModal(id) {
+    const nt = this.noteTypes.find(t => t.id === id);
+    if (!nt) return;
+
+    this.modal.openEditNoteType(nt, async (updatedNT) => {
+      await saveNoteType(updatedNT);
+      const idx = this.noteTypes.findIndex(t => t.id === id);
+      if (idx !== -1) this.noteTypes[idx] = updatedNT;
+      this.updateAll();
+    });
+  }
+
   handleDeleteNoteType(id) {
     const nt = this.noteTypes.find(t => t.id === id);
-    if (!nt || nt.isBuiltin) return;
+    if (!nt) return;
 
     this.modal.openConfirm(
       'Delete Note Type',
@@ -298,21 +371,6 @@ class App {
     );
   }
 
-  handleOpenAddFieldModal() {
-    const nt = this.getActiveNoteType();
-    if (!nt) return;
-
-    this.modal.openAddField(async (fieldName) => {
-      if (!nt.fields.includes(fieldName)) {
-        nt.fields.push(fieldName);
-        await saveNoteType(nt);
-        const ntIdx = this.noteTypes.findIndex(t => t.id === nt.id);
-        if (ntIdx !== -1) this.noteTypes[ntIdx] = nt;
-        this.updateAll();
-      }
-    });
-  }
-
   handleOpenAddNoteModal() {
     const nt = this.getActiveNoteType();
     if (!nt) return;
@@ -327,9 +385,24 @@ class App {
     });
   }
 
+  handleOpenEditNoteModal(id) {
+    const note = this.notes.find(n => n.id === id);
+    if (!note) return;
+    const nt = this.getActiveNoteType();
+    const fields = nt ? nt.fields : Object.keys(note.fields || {});
+
+    this.modal.openEditNote(note, fields, async (updatedNote) => {
+      await saveNote(updatedNote);
+      const idx = this.notes.findIndex(n => n.id === id);
+      if (idx !== -1) this.notes[idx] = updatedNote;
+      this.updateAll();
+    });
+  }
+
   handleDeleteNote(id) {
     const note = this.notes.find(n => n.id === id);
-    const title = note ? (note.fields.Word || note.fields.Front || 'this note') : 'this note';
+    const fields = note ? note.fields : {};
+    const title = fields.Title || fields.Word || fields.Front || 'this note';
 
     this.modal.openConfirm(
       'Delete Note',
