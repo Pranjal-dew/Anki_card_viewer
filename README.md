@@ -4,7 +4,7 @@ A fast, modern web studio to design, test, and preview custom Anki flashcard tem
 
 👉 **[Launch Web App](https://pranjal-dew.github.io/anki-card-viewer/)**
 
-[![Visitors](https://visitor-badge.laobi.icu/badge?page_id=Pranjal-dew.anki-card-viewer&left_color=1e293b&right_color=6366f1&left_text=visitors)](https://github.com/Pranjal-dew/anki-card-viewer)
+![Visitors](https://komarev.com/ghpvc/?username=Pranjal-dew&label=visitors&color=6366f1&style=flat)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6366f1?style=flat&logo=opensourceinitiative&logoColor=white)](LICENSE)
 
 ---
