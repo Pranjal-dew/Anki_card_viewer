@@ -10,7 +10,11 @@ import {
   deleteNote,
   getSetting,
   setSetting,
-  clearAllData
+  clearAllData,
+  moveToTrash,
+  getAllTrash,
+  deleteTrashItem,
+  clearTrash
 } from './db/store.js';
 import { Topbar } from './components/topbar.js';
 import { Sidebar } from './components/sidebar.js';
@@ -104,7 +108,6 @@ class App {
     const modalContainer = document.querySelector('#modal-mount');
     const appEl = document.querySelector('#app');
 
-    // Create hidden file input elements for imports
     let apkgInput = document.querySelector('#file-apkg-input');
     if (!apkgInput) {
       apkgInput = document.createElement('input');
@@ -157,6 +160,8 @@ class App {
         );
       },
       onExportTemplate: () => this.handleExportActiveTemplate(),
+      onRestore: () => this.handleOpenRestoreModal(),
+      onAboutCreator: () => this.modal.openAboutCreatorModal(),
       onResetDatabase: () => {
         this.modal.openConfirm(
           'Reset All Data',
@@ -319,6 +324,15 @@ class App {
       'Delete Note Type',
       `Are you sure you want to delete Note Type "${nt.name}" and all its card templates?`,
       async () => {
+        await moveToTrash('noteType', nt, { noteTypeName: nt.name });
+
+        // Delete associated notes from DB and state
+        const associatedNotes = this.notes.filter(n => n.noteTypeId === id);
+        for (const n of associatedNotes) {
+          await deleteNote(n.id);
+        }
+        this.notes = this.notes.filter(n => n.noteTypeId !== id);
+
         await deleteNoteType(id);
         this.noteTypes = this.noteTypes.filter(t => t.id !== id);
         this.activeNoteTypeId = this.noteTypes[0]?.id || null;
@@ -337,8 +351,8 @@ class App {
       const newCard = {
         id: `card-${Date.now()}`,
         name: cardName,
-        frontHtml: `<div style="text-align:center; padding: 20px;">\n  <h2>{{${nt.fields[0] || 'Front'}}}</h2>\n</div>`,
-        backHtml: `{{FrontSide}}\n<hr>\n<div style="text-align:center; padding: 20px;">\n  <div>{{${nt.fields[1] || 'Back'}}}</div>\n</div>`
+        frontHtml: `{{${nt.fields[0] || 'Front'}}}`,
+        backHtml: `{{FrontSide}}\n<hr>\n{{${nt.fields[1] || 'Back'}}}`
       };
 
       nt.cardTemplates.push(newCard);
@@ -362,10 +376,13 @@ class App {
       'Delete Card Template',
       `Delete card template "${card ? card.name : ''}"?`,
       async () => {
+        if (card) {
+          await moveToTrash('cardTemplate', card, { noteTypeId: nt.id, noteTypeName: nt.name });
+        }
         nt.cardTemplates = nt.cardTemplates.filter(c => c.id !== id);
         await saveNoteType(nt);
         this.activeCardTemplateId = nt.cardTemplates[0]?.id || null;
-        await setSetting('activeCardTemplateId', this.activeCardTemplateId);
+        await setSetting('activeCardTemplateId', nt.cardTemplates[0]?.id || null);
         this.updateAll();
       }
     );
@@ -401,13 +418,17 @@ class App {
 
   handleDeleteNote(id) {
     const note = this.notes.find(n => n.id === id);
-    const fields = note ? note.fields : {};
-    const title = fields.Title || fields.Word || fields.Front || 'this note';
+    if (!note) return;
+    const nt = this.noteTypes.find(t => t.id === note.noteTypeId);
+    const fields = note.fields || {};
+    const firstVal = Object.values(fields)[0] || '';
+    const title = fields.Title || fields.Word || fields.Front || (typeof firstVal === 'string' ? firstVal.replace(/<[^>]*>/g, '').slice(0, 30) : '') || 'this note';
 
     this.modal.openConfirm(
       'Delete Note',
       `Are you sure you want to delete note "${title}"?`,
       async () => {
+        await moveToTrash('note', note, { noteTypeId: note.noteTypeId, noteTypeName: nt?.name || 'Note Type' });
         await deleteNote(id);
         this.notes = this.notes.filter(n => n.id !== id);
         if (this.activeNoteId === id) {
@@ -420,32 +441,163 @@ class App {
     );
   }
 
+  async handleOpenRestoreModal() {
+    const trashItems = await getAllTrash();
+    this.modal.openRestoreModal(
+      trashItems,
+      async (trashId) => {
+        await this.handleRestoreTrashItem(trashId);
+      },
+      async () => {
+        await this.handleRestoreAllTrash();
+      },
+      async (trashId) => {
+        await deleteTrashItem(trashId);
+        this.handleOpenRestoreModal();
+      }
+    );
+  }
+
+  async handleRestoreTrashItem(trashId) {
+    const trashItems = await getAllTrash();
+    const entry = trashItems.find(t => t.id === trashId);
+    if (!entry) return;
+
+    if (entry.type === 'noteType') {
+      const restoredNT = entry.item;
+      await saveNoteType(restoredNT);
+      const existingIdx = this.noteTypes.findIndex(t => t.id === restoredNT.id);
+      if (existingIdx !== -1) this.noteTypes[existingIdx] = restoredNT;
+      else this.noteTypes.push(restoredNT);
+      await this.selectNoteType(restoredNT.id);
+    } else if (entry.type === 'cardTemplate') {
+      const restoredCard = entry.item;
+      let parentNT = this.noteTypes.find(t => t.id === entry.meta?.noteTypeId);
+      if (!parentNT) {
+        parentNT = this.getActiveNoteType();
+      }
+      if (parentNT) {
+        const existingCard = parentNT.cardTemplates.find(c => c.id === restoredCard.id);
+        if (!existingCard) {
+          parentNT.cardTemplates.push(restoredCard);
+        }
+        await saveNoteType(parentNT);
+        this.activeCardTemplateId = restoredCard.id;
+      }
+    } else if (entry.type === 'note') {
+      const restoredNote = entry.item;
+      await saveNote(restoredNote);
+      const existingIdx = this.notes.findIndex(n => n.id === restoredNote.id);
+      if (existingIdx !== -1) this.notes[existingIdx] = restoredNote;
+      else this.notes.unshift(restoredNote);
+      this.activeNoteId = restoredNote.id;
+    }
+
+    await deleteTrashItem(trashId);
+    this.updateAll();
+  }
+
+  async handleRestoreAllTrash() {
+    const trashItems = await getAllTrash();
+    for (const entry of trashItems) {
+      if (entry.type === 'noteType') {
+        await saveNoteType(entry.item);
+        const idx = this.noteTypes.findIndex(t => t.id === entry.item.id);
+        if (idx !== -1) this.noteTypes[idx] = entry.item;
+        else this.noteTypes.push(entry.item);
+      } else if (entry.type === 'cardTemplate') {
+        let parentNT = this.noteTypes.find(t => t.id === entry.meta?.noteTypeId) || this.getActiveNoteType();
+        if (parentNT) {
+          if (!parentNT.cardTemplates.some(c => c.id === entry.item.id)) {
+            parentNT.cardTemplates.push(entry.item);
+            await saveNoteType(parentNT);
+          }
+        }
+      } else if (entry.type === 'note') {
+        await saveNote(entry.item);
+        const idx = this.notes.findIndex(n => n.id === entry.item.id);
+        if (idx !== -1) this.notes[idx] = entry.item;
+        else this.notes.unshift(entry.item);
+      }
+    }
+    await clearTrash();
+    this.updateAll();
+  }
+
+  downloadJsonFile(dataObj, filename) {
+    const jsonStr = JSON.stringify(dataObj, null, 2);
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
   handleExportActiveTemplate() {
     const nt = this.getActiveNoteType();
     if (!nt) return;
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(nt, null, 2));
-    const downloadAnchor = document.createElement('a');
-    downloadAnchor.setAttribute("href", dataStr);
-    downloadAnchor.setAttribute("download", `${nt.name.toLowerCase().replace(/\s+/g, '-')}-notetype.json`);
-    document.body.appendChild(downloadAnchor);
-    downloadAnchor.click();
-    downloadAnchor.remove();
+    const filteredNotes = this.notes.filter(n => n.noteTypeId === nt.id);
+
+    this.modal.openExportModal(
+      nt,
+      filteredNotes.length,
+      // Option 1: Template Only
+      () => {
+        const slug = nt.name.toLowerCase().replace(/\s+/g, '-');
+        this.downloadJsonFile(nt, `${slug}-template.json`);
+      },
+      // Option 2: Full Package with Notes
+      () => {
+        const slug = nt.name.toLowerCase().replace(/\s+/g, '-');
+        const fullPackage = {
+          ...nt,
+          notes: filteredNotes
+        };
+        this.downloadJsonFile(fullPackage, `${slug}-full-deck.json`);
+      }
+    );
   }
 
   handleImportTemplate(file) {
     const reader = new FileReader();
     reader.onload = async (e) => {
       try {
-        const importedNT = JSON.parse(e.target.result);
-        if (!importedNT.name || !importedNT.cardTemplates) {
+        const importedData = JSON.parse(e.target.result);
+        if (!importedData.name || !importedData.cardTemplates) {
           throw new Error('Invalid Note Type JSON format.');
         }
-        importedNT.id = `imported-nt-${Date.now()}`;
-        importedNT.isBuiltin = false;
+
+        const importedNT = {
+          id: `imported-nt-${Date.now()}`,
+          name: importedData.name,
+          isBuiltin: false,
+          fields: importedData.fields || ['Front', 'Back'],
+          css: importedData.css || '',
+          cardTemplates: importedData.cardTemplates || []
+        };
+
         await saveNoteType(importedNT);
         this.noteTypes.push(importedNT);
+
+        // If package includes notes, import notes data too!
+        if (Array.isArray(importedData.notes) && importedData.notes.length > 0) {
+          const importedNotes = importedData.notes.map(n => ({
+            id: `note-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
+            noteTypeId: importedNT.id,
+            fields: n.fields || {},
+            createdAt: Date.now()
+          }));
+          await saveNotesBatch(importedNotes);
+          this.notes = [...importedNotes, ...this.notes];
+        }
+
         await this.selectNoteType(importedNT.id);
-        alert(`Note Type "${importedNT.name}" imported successfully!`);
+        const notesCountText = Array.isArray(importedData.notes) ? ` and ${importedData.notes.length} notes` : '';
+        alert(`Note Type "${importedNT.name}"${notesCountText} imported successfully!`);
       } catch (err) {
         alert(`Failed to import Note Type: ${err.message}`);
       }

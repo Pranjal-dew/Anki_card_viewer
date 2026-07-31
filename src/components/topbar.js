@@ -5,6 +5,8 @@ export class Topbar {
     this.container = containerEl;
     this.onImport = options.onImport || (() => {});
     this.onExportTemplate = options.onExportTemplate || (() => {});
+    this.onRestore = options.onRestore || (() => {});
+    this.onAboutCreator = options.onAboutCreator || (() => {});
     this.onThemeChange = options.onThemeChange || (() => {});
     this.onEditorThemeChange = options.onEditorThemeChange || (() => {});
     this.onResetDatabase = options.onResetDatabase || (() => {});
@@ -35,6 +37,12 @@ export class Topbar {
       </div>
 
       <div class="topbar-right">
+        <!-- ABOUT CREATOR BUTTON -->
+        <button id="btn-top-about" class="top-action-btn outline" title="About Creator">${icons.user} About the Creator</button>
+
+        <!-- RESTORE BUTTON -->
+        <button id="btn-top-restore" class="settings-btn" title="Restore Deleted Items">${icons.recycle}</button>
+
         <!-- SETTINGS BUTTON -->
         <button id="btn-settings" class="settings-btn" title="Settings">${icons.settings}</button>
 
@@ -128,13 +136,21 @@ export class Topbar {
       this.onResetDatabase();
     });
 
-    // Import / Export buttons
+    // Import / Export / Restore buttons
     this.container.querySelector('#btn-top-import').addEventListener('click', () => {
       this.onImport();
     });
 
     this.container.querySelector('#btn-top-export').addEventListener('click', () => {
       this.onExportTemplate();
+    });
+
+    this.container.querySelector('#btn-top-restore').addEventListener('click', () => {
+      this.onRestore();
+    });
+
+    this.container.querySelector('#btn-top-about').addEventListener('click', () => {
+      this.onAboutCreator();
     });
   }
 }

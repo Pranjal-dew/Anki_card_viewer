@@ -33,184 +33,221 @@ const DARK_BACK_HTML = `<div class="card-dark back">
 </div>`;
 
 const TUTORIAL_CSS = `
-/* Master Card Styles (Pure Neutral Greys) */
+/* Master Card Styles */
 body {
   margin: 0;
-  padding: 24px;
+  padding: 16px;
   background-color: transparent;
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
   box-sizing: border-box;
 }
 
-/* ☀️ 1. LIGHT THEMED CARD TEMPLATE */
+/* ☀️ 1. LIGHT THEMED CARD TEMPLATE (Clean Editorial Light Style) */
 .card-light {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 220px;
+  width: 100%;
+  min-height: calc(100vh - 32px);
+  box-sizing: border-box;
   text-align: center;
   background: #ffffff;
-  color: #18181b;
-  border-radius: 12px;
-  border: 1px solid #e4e4e7;
-  padding: 24px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  color: #0f172a;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  padding: 40px 32px;
+  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05);
 }
 
 .badge-light {
-  display: inline-block;
-  padding: 4px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
   border-radius: 999px;
-  background: #f4f4f5;
-  color: #18181b;
-  border: 1px solid #e4e4e7;
-  font-size: 0.7rem;
+  background: #f8fafc;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 .title-light {
-  font-size: 1.5rem;
-  font-weight: 700;
-  margin: 12px 0 6px 0;
-  color: #18181b;
+  font-size: 1.8rem;
+  font-weight: 800;
+  margin: 20px 0 10px 0;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
 }
 
 .subtitle-light {
-  font-size: 0.88rem;
-  color: #52525b;
+  font-size: 0.98rem;
+  color: #475569;
   margin: 0;
-  max-width: 380px;
-  line-height: 1.5;
+  width: 100%;
+  max-width: 600px;
+  line-height: 1.6;
 }
 
 .cue-light {
-  font-size: 0.68rem;
-  color: #a1a1aa;
-  letter-spacing: 0.1em;
+  font-size: 0.72rem;
+  color: #94a3b8;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  margin-top: 14px;
+  margin-top: 28px;
+  font-weight: 600;
 }
 
 .card-light.back {
   align-items: flex-start;
   text-align: left;
+  justify-content: flex-start;
 }
 
 .header-light {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
+  justify-content: space-between;
+  margin-bottom: 20px;
   width: 100%;
-  padding-bottom: 10px;
-  border-bottom: 1px solid #e4e4e7;
+  padding-bottom: 14px;
+  border-bottom: 2px dashed #e2e8f0;
 }
 
 .header-light h3 {
   margin: 0;
-  font-size: 1.1rem;
-  color: #18181b;
+  font-size: 1.3rem;
+  color: #0f172a;
+  font-weight: 700;
 }
 
 .content-light {
-  font-size: 0.88rem;
-  line-height: 1.7;
-  color: #27272a;
+  font-size: 0.95rem;
+  line-height: 1.75;
+  color: #334155;
   width: 100%;
 }
-.content-light ul, .content-light ol { padding-left: 20px; margin: 8px 0; }
-.content-light li { margin-bottom: 6px; }
+.content-light ul, .content-light ol { padding-left: 24px; margin: 14px 0; }
+.content-light li { margin-bottom: 10px; }
+.content-light code {
+  background: #f1f5f9;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #0f172a;
+  font-family: monospace;
+  font-size: 0.88rem;
+}
 
-/* 🌙 2. DARK THEMED CARD TEMPLATE */
+/* 🌙 2. DARK THEMED CARD TEMPLATE (Pure Neutral Dark / Black & Shades of Grey) */
 .card-dark {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 220px;
+  width: 100%;
+  min-height: calc(100vh - 32px);
+  box-sizing: border-box;
   text-align: center;
-  background: #181818;
-  color: #f0f0f0;
-  border-radius: 12px;
-  border: 1px solid #2e2e2e;
-  padding: 24px;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+  background: radial-gradient(circle at top left, #1c1c1c, #101010);
+  color: #f5f5f5;
+  border-radius: 16px;
+  border: 1px solid #262626;
+  padding: 40px 32px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
 }
 
 .badge-dark {
-  display: inline-block;
-  padding: 4px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
   border-radius: 999px;
-  background: #242424;
-  color: #e0e0e0;
+  background: #1f1f1f;
+  color: #d4d4d4;
   border: 1px solid #333333;
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 .title-dark {
-  font-size: 1.5rem;
-  font-weight: 700;
-  margin: 12px 0 6px 0;
-  color: #f0f0f0;
+  font-size: 1.8rem;
+  font-weight: 800;
+  margin: 20px 0 10px 0;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
 }
 
 .subtitle-dark {
-  font-size: 0.88rem;
-  color: #a0a0a0;
+  font-size: 0.98rem;
+  color: #a3a3a3;
   margin: 0;
-  max-width: 380px;
-  line-height: 1.5;
+  width: 100%;
+  max-width: 600px;
+  line-height: 1.6;
 }
 
 .cue-dark {
-  font-size: 0.68rem;
-  color: #666666;
-  letter-spacing: 0.1em;
+  font-size: 0.72rem;
+  color: #737373;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  margin-top: 14px;
+  margin-top: 28px;
+  font-weight: 600;
 }
 
 .card-dark.back {
   align-items: flex-start;
   text-align: left;
+  justify-content: flex-start;
 }
 
 .header-dark {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
+  justify-content: space-between;
+  margin-bottom: 20px;
   width: 100%;
-  padding-bottom: 10px;
-  border-bottom: 1px solid #2e2e2e;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #262626;
 }
 
 .header-dark h3 {
   margin: 0;
-  font-size: 1.1rem;
-  color: #f0f0f0;
+  font-size: 1.3rem;
+  color: #ffffff;
+  font-weight: 700;
 }
 
 .content-dark {
-  font-size: 0.88rem;
-  line-height: 1.7;
-  color: #e0e0e0;
+  font-size: 0.95rem;
+  line-height: 1.75;
+  color: #e5e5e5;
   width: 100%;
 }
-.content-dark ul, .content-dark ol { padding-left: 20px; margin: 8px 0; }
-.content-dark li { margin-bottom: 6px; }
+.content-dark ul, .content-dark ol { padding-left: 24px; margin: 14px 0; }
+.content-dark li { margin-bottom: 10px; }
+.content-dark code {
+  background: #1f1f1f;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #f5f5f5;
+  border: 1px solid #333333;
+  font-family: monospace;
+  font-size: 0.88rem;
+}
 `;
 
 export const BUILTIN_NOTE_TYPES = [
   {
     id: "nt-tutorial",
-    name: "Web App Tutorial",
+    name: "Tutorials",
     isBuiltin: true,
     fields: ["Title", "Subtitle", "Content"],
     css: TUTORIAL_CSS,

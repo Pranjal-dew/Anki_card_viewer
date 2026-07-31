@@ -1,45 +1,44 @@
-# Anki Card Studio
+# Anki Card Viewer 🎴
 
-**I got tired of Anki's template editor looking like it was made in 2004.** So I built a fast, modern web studio for it instead.
+A fast, modern web studio to design, test, and preview custom Anki flashcard templates live across Desktop, Tablet, and Mobile viewports.
 
-No clunky modal loops, no guessing how your flashcards look on mobile, and no restarting Anki just to test your CSS rules. Just a clean, live 3-panel workspace that works the way you actually want it to.
+👉 **[Launch Web App](https://pranjal-dew.github.io/anki-card-viewer/)**
 
 ---
 
+## 📸 Studio Previews
+
 <p align="center">
-  <img src="anki_studio_preview.png" alt="Anki Card Studio Screenshot" width="100%" style="border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);" />
+  <img src="public/acv-dark-preview.png" alt="Anki Card Viewer Dark Theme Studio Preview" width="100%" style="border-radius: 12px; margin-bottom: 16px;" />
+</p>
+
+<p align="center">
+  <img src="public/acv-light-preview.png" alt="Anki Card Viewer Light Theme Studio Preview" width="100%" style="border-radius: 12px;" />
 </p>
 
 ---
 
-### ⚡ What's inside
+## 📱 Mobile Web Screen Capabilities & Testing Phase
 
-- **Live 3D & Responsive Stage** — Interactive 3D card flipping, side-by-side inspection, and live viewport switching for **Mobile**, **Tablet**, and **Desktop**.
-- **100% Native Anki Model** — Built strictly around Anki's true hierarchy (`Note Types` ➔ `Notes Data` ➔ `Card Templates`).
-- **Drag-and-Drop `.apkg` Parser** — Drop any `.apkg` deck. SQLite is unzipped and parsed 100% client-side via WebAssembly (`sql.js`). Nothing ever touches a server.
-- **CodeMirror 6 Editor** — Full HTML/CSS syntax highlighting, instant preview updates, and 1-click field tag chips (`+ {{Front}}`).
-- **5 Studio Themes** — Switch between **Dark Slate**, **Midnight OLED**, **Emerald Forest**, **Clean White**, and **Warm Paper**.
-- **Local & Fast** — Persists everything locally in your browser with IndexedDB. Zero tracking, zero latency.
+During template development and testing:
 
----
-
-### 🌐 Try it out
-
-👉 **[Launch Web App](https://pranjal-dew.github.io/anki-card-viewer/)** *(or host it yourself, code is open)*
+- **Multi-Device Viewport Emulation**: Test card templates live across **Mobile** (375x667), **Tablet** (768x1024), and **Desktop** (100% full screen stage).
+- **Automatic Word & Line Wrapping**: Automatic `<br>` line break rendering and CSS word wrapping (`overflow-wrap: break-word`) to verify text readability on small screens without scrollbars.
+- **Client-Side `.apkg` Parser**: Drag and drop `.apkg` deck files to extract templates, CSS, and card notes client-side via WebAssembly (`sql.js`).
+- **IndexedDB & Trash System**: Persists everything locally in browser storage with soft-delete restore capabilities.
 
 ---
 
-### 💻 Run it locally
+## 👤 About the Founder
 
-```bash
-git clone https://github.com/Pranjal-dew/anki-card-viewer.git
-cd anki-card-viewer
-npm install
-npm run dev
-```
+<p align="center">
+  <img src="public/arc-founder.png" alt="Founder & Creator Pranjal Dewangan" width="60%" style="border-radius: 12px;" />
+</p>
+
+Created & developed by **Pranjal Dewangan** — [Founder's Website](https://pranjal-dew.github.io/)
 
 ---
 
-### 📄 License
+## 📄 License
 
-MIT. Do whatever you want with it.
+MIT License.

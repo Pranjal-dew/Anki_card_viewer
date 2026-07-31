@@ -1,33 +1,41 @@
 import { icons } from '../utils/icons.js';
 
-export function renderMustache(templateStr, fields, frontSideHtml = '') {
+export function renderMustache(templateStr, fields = {}, frontSideHtml = '') {
   if (!templateStr) return '';
   let result = templateStr;
 
-  result = result.replace(/\{\{\s*FrontSide\s*\}\}/gi, frontSideHtml);
-
-  result = result.replace(/\{\{\s*#([a-zA-Z0-9_\-\.\s]+)\s*\}\}([\s\S]*?)\{\{\s*\/\1\s*\}\}/g, (_, key, blockContent) => {
-    const trimmedKey = key.trim();
-    const val = fields[trimmedKey];
-    if (val !== undefined && val !== null && String(val).trim() !== '') {
-      return renderMustache(blockContent, fields, frontSideHtml);
+  result = result.replace(/\{\{\#(\w+)\}\}([\s\S]*?)\{\{\/\1\}\}/g, (match, key, content) => {
+    const val = fields[key];
+    if (val && val.trim() !== '') {
+      return content;
     }
     return '';
   });
 
-  result = result.replace(/\{\{\s*\^([a-zA-Z0-9_\-\.\s]+)\s*\}\}([\s\S]*?)\{\{\s*\/\1\s*\}\}/g, (_, key, blockContent) => {
-    const trimmedKey = key.trim();
-    const val = fields[trimmedKey];
-    if (!val || String(val).trim() === '') {
-      return renderMustache(blockContent, fields, frontSideHtml);
+  result = result.replace(/\{\{\^(\w+)\}\}([\s\S]*?)\{\{\/\1\}\}/g, (match, key, content) => {
+    const val = fields[key];
+    if (!val || val.trim() === '') {
+      return content;
     }
     return '';
   });
 
-  result = result.replace(/\{\{\s*([a-zA-Z0-9_\-\.\s]+)\s*\}\}/g, (match, key) => {
+  result = result.replace(/\{\{\{\s*(\w+)\s*\}\}\}/g, (match, key) => {
+    const val = fields[key] !== undefined ? fields[key] : '';
+    if (typeof val === 'string' && val.includes('\n') && !val.includes('<')) {
+      return val.replace(/\n/g, '<br>');
+    }
+    return val;
+  });
+
+  result = result.replace(/\{\{\s*(\w+)\s*\}\}/g, (match, key) => {
     const trimmedKey = key.trim();
     if (trimmedKey === 'FrontSide') return frontSideHtml;
-    return fields[trimmedKey] !== undefined ? fields[trimmedKey] : '';
+    const val = fields[trimmedKey] !== undefined ? fields[trimmedKey] : '';
+    if (typeof val === 'string' && val.includes('\n') && !val.includes('<')) {
+      return val.replace(/\n/g, '<br>');
+    }
+    return val;
   });
 
   return result;
@@ -39,10 +47,26 @@ export function generateCardDocument(htmlContent, cssContent) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
   <style>
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+    ::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+    html, body {
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+    }
     ${cssContent || ''}
   </style>
 </head>
@@ -94,7 +118,7 @@ export class CardPreview {
           </button>
         </div>
 
-        <!-- CENTERED DEVICE SELECTOR -->
+        <!-- CENTERED DEVICE SELECTOR & MONOCHROME LINE FLIP CONTROLS -->
         <div class="preview-tool-group center-controls">
           <label for="device-select" class="tool-label">Device:</label>
           <div class="select-wrapper">
@@ -109,6 +133,21 @@ export class CardPreview {
           <button id="btn-rotate-viewport" class="tool-btn icon-only" title="Rotate Orientation" style="display:none;">
             ${icons.rotate}
           </button>
+
+          <div class="toolbar-divider"></div>
+
+          <!-- CARD FLIP CONTROLS WITH MONOCHROME LINE SVG ICONS -->
+          <div id="card-controls" class="card-controls inline-controls">
+            <button class="ctrl-btn" id="btn-show-front" title="Show Front Side">
+              ${icons.chevronLeft} Front
+            </button>
+            <button class="ctrl-btn flip-btn" id="btn-flip-card" title="Flip Card">
+              ${icons.flip} Flip Card
+            </button>
+            <button class="ctrl-btn" id="btn-show-back" title="Show Back Side">
+              Back ${icons.chevronRight}
+            </button>
+          </div>
         </div>
 
         <div class="preview-tool-group right-controls">
@@ -128,22 +167,9 @@ export class CardPreview {
             <div id="preview-wrapper" class="preview-wrapper" data-layout="focus">
 
               <!-- Card Display Stage -->
-              <div id="card-scene" class="card-scene">
-                <div id="card-inner" class="card-inner">
-                  <div class="card-face front-face">
-                    <iframe id="iframe-front" title="Card Front"></iframe>
-                  </div>
-                  <div class="card-face back-face">
-                    <iframe id="iframe-back" title="Card Back"></iframe>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Card Controls at Bottom -->
-              <div id="card-controls" class="card-controls">
-                <button class="ctrl-btn" id="btn-show-front">◀ Front</button>
-                <button class="ctrl-btn flip-btn" id="btn-flip-card">🔄 Flip Card</button>
-                <button class="ctrl-btn" id="btn-show-back">Back ▶</button>
+              <div id="card-display" class="card-display show-front">
+                <iframe id="iframe-front" class="card-iframe front-iframe" title="Card Front"></iframe>
+                <iframe id="iframe-back" class="card-iframe back-iframe" title="Card Back"></iframe>
               </div>
 
             </div>
@@ -179,9 +205,9 @@ export class CardPreview {
     const fsBtn = this.container.querySelector('#btn-fullscreen');
     fsBtn.addEventListener('click', () => this.toggleFullscreen());
 
-    const cardInner = this.container.querySelector('#card-inner');
-    if (cardInner) {
-      cardInner.addEventListener('click', () => this.toggleFlip());
+    const cardDisplay = this.container.querySelector('#card-display');
+    if (cardDisplay) {
+      cardDisplay.addEventListener('click', () => this.toggleFlip());
     }
 
     this.container.querySelector('#btn-show-front').addEventListener('click', (e) => {
@@ -283,7 +309,7 @@ export class CardPreview {
     this.scaleFactor = Math.max(scale, 0.2);
 
     frame.style.transform = `scale(${this.scaleFactor})`;
-    frame.style.transformOrigin = 'top center';
+    frame.style.transformOrigin = 'center center';
     frame.style.width = `${targetW}px`;
     frame.style.height = `${targetH}px`;
     frameWrap.style.width = `${targetW * this.scaleFactor}px`;
@@ -308,11 +334,14 @@ export class CardPreview {
 
   setFlipped(flipped) {
     this.flipped = flipped;
-    const cardInner = this.container.querySelector('#card-inner');
+    const cardDisplay = this.container.querySelector('#card-display');
     const btnFront = this.container.querySelector('#btn-show-front');
     const btnBack = this.container.querySelector('#btn-show-back');
 
-    if (cardInner) cardInner.classList.toggle('flipped', this.flipped);
+    if (cardDisplay) {
+      cardDisplay.classList.toggle('show-back', this.flipped);
+      cardDisplay.classList.toggle('show-front', !this.flipped);
+    }
     if (btnFront) btnFront.classList.toggle('active', !this.flipped);
     if (btnBack) btnBack.classList.toggle('active', this.flipped);
   }
@@ -329,7 +358,19 @@ export class CardPreview {
   }
 
   render() {
-    if (!this.template) return;
+    if (!this.template) {
+      const emptyDoc = generateCardDocument(`
+        <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height: 100%; min-height: 250px; text-align:center; padding: 30px;">
+          <div style="font-size: 2.4rem; margin-bottom: 12px; opacity: 0.8;">🧬</div>
+          <h3 style="margin-bottom: 8px; font-size: 1.1rem; color: var(--tx-1, #f8fafc);">No Note Types Available</h3>
+          <p style="font-size: 0.85rem; color: var(--tx-2, #94a3b8); margin-bottom: 18px; max-width: 320px; line-height: 1.5;">You have deleted all Note Types. Click <strong>+ Type</strong> in the sidebar or <strong>Import</strong> in the topbar to get started!</p>
+        </div>
+      `, `body { background: transparent; color: inherit; font-family: system-ui, sans-serif; }`);
+
+      this.writeIframeDoc('#iframe-front', emptyDoc);
+      this.writeIframeDoc('#iframe-back', emptyDoc);
+      return;
+    }
 
     if (!this.note) {
       const emptyDoc = generateCardDocument(`

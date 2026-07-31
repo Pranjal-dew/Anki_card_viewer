@@ -114,6 +114,11 @@ export class Sidebar {
 
     countEl.textContent = `${this.noteTypes.length}`;
 
+    if (this.noteTypes.length === 0) {
+      listEl.innerHTML = `<div class="empty-side-text">No Note Types.<br>Click <b>+ Type</b> or <b>Import</b> to get started!</div>`;
+      return;
+    }
+
     listEl.innerHTML = this.noteTypes.map(nt => {
       const isActive = nt.id === this.activeNoteTypeId;
       return `
@@ -180,7 +185,9 @@ export class Sidebar {
           <div class="item-meta">
             <div class="item-title">${ct.name}</div>
           </div>
-          ${cardTemplates.length > 1 ? `<button class="del-item-btn del-card-btn" data-id="${ct.id}" title="Delete Card Template">${icons.trash}</button>` : ''}
+          <div class="item-actions">
+            <button class="del-item-btn del-card-btn" data-id="${ct.id}" title="Delete Card Template">${icons.trash}</button>
+          </div>
           ${isActive ? '<span class="active-dot">✓</span>' : ''}
         </div>
       `;

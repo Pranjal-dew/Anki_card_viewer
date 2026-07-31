@@ -137,10 +137,50 @@ export class TemplateEditor {
   }
 
   setData(noteType, cardTemplate) {
+    // Destroy previous editor view first so saveCurrentTabDraft doesn't overwrite drafts with old editor contents
+    if (this.editorView) {
+      this.editorView.destroy();
+      this.editorView = null;
+    }
+
     this.noteType = noteType ? JSON.parse(JSON.stringify(noteType)) : null;
     this.cardTemplate = cardTemplate ? JSON.parse(JSON.stringify(cardTemplate)) : null;
 
-    if (!this.noteType || !this.cardTemplate) return;
+    const nameInput = this.container.querySelector('#card-tmpl-name-input');
+    const saveBtn = this.container.querySelector('#btn-save-tmpl');
+    const tabsContainer = this.container.querySelector('.editor-tabs');
+    const mountNode = this.container.querySelector('#codemirror-mount');
+
+    if (!this.noteType || !this.cardTemplate) {
+      this.drafts = { frontHtml: '', backHtml: '', css: '' };
+      if (nameInput) {
+        nameInput.value = '';
+        nameInput.disabled = true;
+        nameInput.placeholder = 'No Card Template Selected';
+      }
+      if (saveBtn) saveBtn.style.display = 'none';
+      if (tabsContainer) tabsContainer.style.display = 'none';
+      if (mountNode) {
+        mountNode.innerHTML = `
+          <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: var(--tx-3); padding: 32px 20px; text-align: center;">
+            <div style="font-size: 2.5rem; margin-bottom: 12px; opacity: 0.8;">🧬</div>
+            <div style="font-size: 0.95rem; font-weight: 700; color: var(--tx-2); margin-bottom: 6px;">No Note Type Selected</div>
+            <div style="font-size: 0.78rem; max-width: 260px; line-height: 1.5; color: var(--tx-3);">
+              You have deleted all Note Types.<br>Click <strong>+ Type</strong> in the sidebar or <strong>Import</strong> in the topbar to get started!
+            </div>
+          </div>
+        `;
+      }
+      return;
+    }
+
+    if (nameInput) {
+      nameInput.disabled = false;
+      nameInput.placeholder = 'Card Template Name';
+      nameInput.value = this.cardTemplate.name || '';
+    }
+    if (saveBtn) saveBtn.style.display = 'inline-flex';
+    if (tabsContainer) tabsContainer.style.display = 'flex';
 
     this.drafts = {
       frontHtml: this.cardTemplate.frontHtml || '',
@@ -148,15 +188,11 @@ export class TemplateEditor {
       css: this.noteType.css || ''
     };
 
-    const nameInput = this.container.querySelector('#card-tmpl-name-input');
-    if (nameInput) {
-      nameInput.value = this.cardTemplate.name || '';
-    }
-
     this.switchTab(this.activeTab, true);
   }
 
   switchTab(tabKey, force = false) {
+    if (!this.noteType || !this.cardTemplate) return;
     if (this.activeTab === tabKey && !force) return;
 
     if (this.editorView) {
@@ -188,6 +224,8 @@ export class TemplateEditor {
       this.editorView.destroy();
       this.editorView = null;
     }
+
+    if (!this.noteType || !this.cardTemplate) return;
 
     let initialDoc = '';
     let languageExtension = html();

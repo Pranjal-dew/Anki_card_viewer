@@ -2,7 +2,7 @@ import { openDB } from 'idb';
 import { BUILTIN_NOTE_TYPES, INITIAL_NOTES } from '../data/builtin-templates.js';
 
 const DB_NAME = 'anki_studio_db_v2';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 let dbPromise = null;
 
@@ -20,6 +20,9 @@ export function getDB() {
         if (!db.objectStoreNames.contains('settings')) {
           db.createObjectStore('settings', { keyPath: 'key' });
         }
+        if (!db.objectStoreNames.contains('trash')) {
+          db.createObjectStore('trash', { keyPath: 'id' });
+        }
       }
     });
   }
@@ -28,35 +31,77 @@ export function getDB() {
 
 export async function initStorage() {
   const db = await getDB();
-  const tx = db.transaction(['noteTypes', 'notes'], 'readonly');
-  const ntCount = await tx.objectStore('noteTypes').count();
-  const noteCount = await tx.objectStore('notes').count();
+  const isInitialized = await getSetting('isInitialized', false);
 
-  if (ntCount === 0) {
-    const writeTx = db.transaction('noteTypes', 'readwrite');
-    for (const nt of BUILTIN_NOTE_TYPES) {
-      await writeTx.store.put(nt);
+  if (!isInitialized) {
+    const tx = db.transaction(['noteTypes', 'notes', 'settings'], 'readwrite');
+    
+    const ntCount = await tx.objectStore('noteTypes').count();
+    if (ntCount === 0) {
+      for (const nt of BUILTIN_NOTE_TYPES) {
+        await tx.objectStore('noteTypes').put(nt);
+      }
     }
-    await writeTx.done;
-  }
 
-  if (noteCount === 0) {
-    const writeTx = db.transaction('notes', 'readwrite');
-    for (const note of INITIAL_NOTES) {
-      await writeTx.store.put(note);
+    const noteCount = await tx.objectStore('notes').count();
+    if (noteCount === 0) {
+      for (const note of INITIAL_NOTES) {
+        await tx.objectStore('notes').put(note);
+      }
     }
-    await writeTx.done;
+
+    await tx.objectStore('settings').put({ key: 'isInitialized', value: true });
+    await tx.done;
   }
 }
 
 export async function clearAllData() {
   const db = await getDB();
-  const tx = db.transaction(['noteTypes', 'notes', 'settings'], 'readwrite');
+  const currentAppTheme = await getSetting('appTheme', 'dark');
+  const currentEditorTheme = await getSetting('editorTheme', 'dark');
+
+  const tx = db.transaction(['noteTypes', 'notes', 'settings', 'trash'], 'readwrite');
   await tx.objectStore('noteTypes').clear();
   await tx.objectStore('notes').clear();
   await tx.objectStore('settings').clear();
+  await tx.objectStore('trash').clear();
   await tx.done;
+
+  await setSetting('appTheme', currentAppTheme);
+  await setSetting('editorTheme', currentEditorTheme);
+  await setSetting('isInitialized', false);
+
   await initStorage();
+}
+
+// TRASH API
+export async function moveToTrash(type, item, meta = {}) {
+  const db = await getDB();
+  const trashEntry = {
+    id: `trash-${type}-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+    type,
+    item,
+    meta,
+    deletedAt: Date.now()
+  };
+  await db.put('trash', trashEntry);
+  return trashEntry;
+}
+
+export async function getAllTrash() {
+  const db = await getDB();
+  const items = await db.getAll('trash');
+  return items.sort((a, b) => b.deletedAt - a.deletedAt);
+}
+
+export async function deleteTrashItem(trashId) {
+  const db = await getDB();
+  await db.delete('trash', trashId);
+}
+
+export async function clearTrash() {
+  const db = await getDB();
+  await db.clear('trash');
 }
 
 // NOTE TYPES API
