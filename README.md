@@ -1,6 +1,6 @@
 # Anki Card Studio
 
-**I got tired of Anki’s template editor looking like it was made in 2004.** So I built a fast, modern web studio for it instead.
+**I got tired of Anki's template editor looking like it was made in 2004.** So I built a fast, modern web studio for it instead.
 
 No clunky modal loops, no guessing how your flashcards look on mobile, and no restarting Anki just to test your CSS rules. Just a clean, live 3-panel workspace that works the way you actually want it to.
 
@@ -25,8 +25,18 @@ No clunky modal loops, no guessing how your flashcards look on mobile, and no re
 
 ### 🌐 Try it out
 
-👉 **[Launch Web App](https://pranjal-dew.github.io/Anki_card_viewer/)**
+👉 **[Launch Web App](https://pranjal-dew.github.io/anki-card-viewer/)** *(or host it yourself, code is open)*
 
+---
+
+### 💻 Run it locally
+
+```bash
+git clone https://github.com/Pranjal-dew/anki-card-viewer.git
+cd anki-card-viewer
+npm install
+npm run dev
+```
 
 ---
 
