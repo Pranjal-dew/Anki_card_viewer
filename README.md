@@ -21,17 +21,6 @@ A fast, modern web studio to design, test, and preview custom Anki flashcard tem
 
 ---
 
-## 📱 Mobile Web Screen Capabilities & Testing Phase
-
-During template development and testing:
-
-- **Multi-Device Viewport Emulation**: Test card templates live across **Mobile** (375x667), **Tablet** (768x1024), and **Desktop** (100% full screen stage).
-- **Automatic Word & Line Wrapping**: Automatic `<br>` line break rendering and CSS word wrapping (`overflow-wrap: break-word`) to verify text readability on small screens without scrollbars.
-- **Client-Side `.apkg` Parser**: Drag and drop `.apkg` deck files to extract templates, CSS, and card notes client-side via WebAssembly (`sql.js`).
-- **IndexedDB & Trash System**: Persists everything locally in browser storage with soft-delete restore capabilities.
-
----
-
 ## 👤 About the Founder
 
 <p align="center">
@@ -41,7 +30,9 @@ During template development and testing:
 Created & developed by **Pranjal Dewangan** — [Founder's Website](https://pranjal-dew.github.io/)
 
 ---
-[![Hits](https://hits.seeyoufarm.dev/api/count/incr/badge.svg?url=https%3A%2F%2Fpranjal-dew.github.io%2Fanki-card-viewer&count_bg=%236366F1&title_bg=%231E293B&icon=&icon_color=%23E7E7E7&title=visitors&edge_flat=false)](https://hits.seeyoufarm.dev)
+## Currently Working
+- .apkg file error
+- mobile web compatibility
 ---
 
 ## 📄 License
