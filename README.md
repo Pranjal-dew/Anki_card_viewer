@@ -39,6 +39,7 @@ Created & developed by **Pranjal Dewangan** — [Founder's Website](https://pran
 - [x] Different Device Screen Issues
 - [x] Dark & Light Theme
 - [ ] CSS is not bind with Card `IN PROGRESS`
+- [ ] Add duplicate option in cards `IN PROGRESS`
 - [ ] Finding more issues `IN PROGRESS`
 - [ ] Mobile compatibility
 - [ ] Production deployment
