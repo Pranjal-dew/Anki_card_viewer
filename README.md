@@ -34,6 +34,15 @@ A fast, modern web studio to design, test, and preview custom Anki flashcard tem
 Created & developed by **Pranjal Dewangan** — [Founder's Website](https://pranjal-dew.github.io/)
 
 ---
+## 🗺️ Progress / Issues
+
+- [x] Different Device Screen Issues
+- [x] Dark & Light Theme
+- [/] CSS is not bind with Card (In Progress)
+- [/] Finding more issues
+- [ ] Mobile compatibility
+- [ ] Production deployment
+
 ## Currently Working
 - .apkg file error
 - mobile web compatibility
