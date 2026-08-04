@@ -21,6 +21,10 @@ A fast, modern web studio to design, test, and preview custom Anki flashcard tem
 
 ---
 
+> ⚠️ **NOTE:** This project is currently under active development. Features are being added rapidly, and breaking changes may occur at any time. It is not yet ready for production use.
+
+---
+
 ## 👤 About the Founder
 
 <p align="center">
