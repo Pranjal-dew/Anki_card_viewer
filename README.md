@@ -9,6 +9,10 @@ A fast, modern web studio to design, test, and preview custom Anki flashcard tem
 
 ---
 
+> ⚠️ **NOTE:** This project is currently under active development. Features are being added rapidly, and breaking changes may occur at any time. It is not yet ready for production use.
+
+---
+
 ## 📸 Studio Previews
 
 <p align="center">
@@ -18,10 +22,6 @@ A fast, modern web studio to design, test, and preview custom Anki flashcard tem
 <p align="center">
   <img src="public/acv-light-preview.png" alt="Anki Card Viewer Light Theme Studio Preview" width="100%" style="border-radius: 12px;" />
 </p>
-
----
-
-> ⚠️ **NOTE:** This project is currently under active development. Features are being added rapidly, and breaking changes may occur at any time. It is not yet ready for production use.
 
 ---
 
